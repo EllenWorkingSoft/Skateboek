@@ -149,6 +149,7 @@ section.view{display:none}section.view.on{display:block}
 .bar div{height:14px;border-radius:7px;background:var(--soft)}.bar div i{display:block;height:100%;border-radius:7px;background:var(--acc)}
 .sess{display:block;width:100%;text-align:start;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .sess b{font-size:16px}
+.sess .ed{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--mute)}.sess .ed svg{width:15px;height:15px}
 </style>
 <section class="view" id="v-terug">
   <h2 style="font-size:28px;margin-bottom:12px">Terugblik</h2>
@@ -614,11 +615,11 @@ function rBack(){
   // boards
   const bc={};ss.forEach(s=>(s.boards||[]).forEach(b=>bc[b]=(bc[b]||0)+1));const mx=Math.max(1,...Object.values(bc));
   if(Object.keys(bc).length)h+=`<h3 class="h">Welke boards</h3><div class="card bars">${S.boards.filter(b=>bc[b.id]).sort((a,b)=>bc[b.id]-bc[a.id]).map(b=>`<div class="bar"><span>${esc(b.name)}</span><div><i style="width:${bc[b.id]/mx*100}%"></i></div><span>${bc[b.id]}</span></div>`).join('')}</div>`;
-  h+=`<h3 class="h">Alle sessies</h3>${ss.map(sessItem).join('')}`;
+  h+=`<h3 class="h">Alle sessies</h3><p class="sub" style="margin:-4px 0 10px">Tik op een sessie om hem aan te passen of te verwijderen.</p>${ss.map(sessItem).join('')}`;
   $('#back').innerHTML=h;
 }
 function sessItem(s){const ps=(s.practices||[]).map(pr).filter(Boolean).map(p=>p.title);
-  return `<button class="sess" data-act="editsess" data-id="${esc(s.id)}"><div class="row sp"><b>${esc(fdate(s.date,{weekday:'short',day:'numeric',month:'short'}))}${s.where?' · '+esc(s.where):''}</b><span class="sub">${(s.minutes||(s.distance&&s.distance.minutes))?(s.minutes||s.distance.minutes)+' min':''}</span></div>
+  return `<button class="sess" data-act="editsess" data-id="${esc(s.id)}"><div class="row sp"><b>${esc(fdate(s.date,{weekday:'short',day:'numeric',month:'short'}))}${s.where?' · '+esc(s.where):''}</b><span class="ed">${(s.minutes||(s.distance&&s.distance.minutes))?(s.minutes||s.distance.minutes)+' min · ':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>aanpassen</span></div>
    <div class="sub">${esc((s.boards||[]).map(bname).join(', '))}${ps.length?' · '+esc(ps.join(', ')):''}</div>${s.distance&&(s.distance.route||s.distance.minutes)?`<div class="sub">Onderweg: ${esc([s.distance.route,s.distance.minutes&&s.distance.minutes+' min',s.distance.km&&fkm(s.distance.km)+' km'].filter(Boolean).join(' · '))}</div>`:''}${s.surprise?`<div style="margin-top:6px">${esc(s.surprise)}</div>`:''}</button>`}
 
 /* ---------- instellingen ---------- */
