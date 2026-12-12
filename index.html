@@ -108,7 +108,11 @@ section.view{display:none}section.view.on{display:block}
 </section>
 
 <section class="view" id="v-oefenen">
-  <div class="row sp"><h2 style="font-size:28px">Oefeningen</h2><button class="btn" data-act="newpractice">+ Eigen</button></div>
+  <h2 style="font-size:28px">Oefeningen</h2>
+  <form id="qadd" class="card" style="margin-top:12px"><label class="f" for="qa" style="margin-top:0">Eigen oefening toevoegen</label>
+   <input class="t" id="qa" placeholder="Wat wil je oefenen?" autocomplete="off">
+   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><select class="t" id="qal" style="flex:1" aria-label="Lijn op de kaart"></select><button class="btn pri">Voeg toe</button></div>
+   <p class="sub" style="margin:8px 0 0">Uitleg, makkelijker en moeilijker kun je later invullen door op de oefening te tikken.</p></form>
   <div class="row" id="pfilter" style="margin:12px 0 4px"></div>
   <div id="plist"></div>
 </section>
@@ -224,6 +228,7 @@ const LINES=[
  {id:'flow',name:'Flow en lijnen',c:'#00968a'},
  {id:'ripper',name:'Surf-Ripper',c:'#7646e8'},
  {id:'vallen',name:'Vallen',c:'#c98f00'},
+ {id:'eigen',name:'Eigen oefeningen',c:'#55524c'}
 ];
 const P=(id,line,title,text,easier,harder,o={})=>({id,line,title,text,easier,harder,status:'nieuw',...o});
 const SEED_PRACTICES=[
@@ -398,6 +403,7 @@ function logForm(s){
   <label class="f">Board</label><div class="row">${chips(S.boards.map(b=>[b.id,b.name]),s.boards,'b')}</div>
   <label class="f" for="lw">Waar</label><input class="t" id="lw" value="${esc(s.where)}" placeholder="Waar was je, en hoe was het daar?" autocomplete="off">
   <label class="f">Waar speelde ik mee</label><div class="row" id="lp">${chips(order.slice(0,10).map(p=>[p.id,p.title]),s.practices,'p')}</div>
+  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="t" id="lnew" placeholder="Iets nieuws gespeeld? Typ het hier" autocomplete="off" style="flex:1"><button type="button" class="btn" id="lnewb">Voeg toe</button></div>
   <details style="margin-top:8px"><summary class="sub" style="padding:8px 0;cursor:pointer">Alle oefeningen</summary><div class="row">${chips(order.slice(10).map(p=>[p.id,p.title]),s.practices,'p')}</div></details>
   <div id="distbox" class="card" style="margin-top:14px"${s.practices.includes('tocht')?'':' hidden'}>
    <b>Afstand skaten</b>
@@ -421,6 +427,9 @@ function logForm(s){
       if(b.dataset.dm!==undefined){f.querySelectorAll('[data-dm]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'))}
       toggleChip(b);
       if(b.dataset.p==='tocht')f.querySelector('#distbox').hidden=!f.querySelectorAll('[data-p=tocht][aria-pressed=true]').length});
+    const addNew=()=>{const i=f.querySelector('#lnew'),t=i.value.trim();if(!t)return;const n=addPractice(t);const c=document.createElement('button');c.type='button';c.className='chip';c.dataset.p=n.id;c.setAttribute('aria-pressed','true');c.textContent=t;f.querySelector('#lp').appendChild(c);i.value='';toast('Toegevoegd en aangevinkt')};
+    f.querySelector('#lnewb').addEventListener('click',addNew);
+    f.querySelector('#lnew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addNew()}});
     f.addEventListener('submit',e=>{e.preventDefault();
       const rec={id:s.id||uid(),date:f.querySelector('#ld').value||today(),boards:picked(f,'b'),where:f.querySelector('#lw').value.trim(),practices:[...new Set(picked(f,'p'))],surprise:f.querySelector('#ls').value.trim(),body:picked(f,'bd'),bodyNote:f.querySelector('#lbn').value.trim(),minutes:+(picked(f,'m')[0]||0)||null,saved:s.saved||Date.now()};
       if(rec.practices.includes('tocht')){const km=parseFloat(f.querySelector('#dk').value.replace(',','.'));rec.distance={route:f.querySelector('#dr').value.trim(),minutes:+(picked(f,'dm')[0]||0)||null,km:km>0?km:null}}else rec.distance=null;
@@ -457,6 +466,9 @@ function rPractices(){
   const h=LINES.map(l=>{const ps=inLine(l.id).filter(ok);if(!ps.length)return'';return `<h3 class="h" style="display:flex;gap:8px;align-items:center"><i style="width:14px;height:14px;border-radius:4px;background:${l.c}"></i>${esc(l.name)}</h3><div class="plist">${ps.map(p=>pItem(p,true)).join('')}</div>`}).join('');
   $('#plist').innerHTML=h||'<p class="empty">Niets in dit filter.</p>';
 }
+function addPractice(title,line){const n={id:'eigen-'+uid(),line:line||'eigen',title,text:'',easier:'',harder:'',status:'nieuw',custom:true};S.practices.push(n);save();return n}
+$('#qal').innerHTML=LINES.map(l=>`<option value="${l.id}"${l.id==='eigen'?' selected':''}>${esc(l.name)}</option>`).join('');
+$('#qadd').addEventListener('submit',e=>{e.preventDefault();const t=$('#qa').value.trim();if(!t)return toast('Typ eerst een naam');addPractice(t,$('#qal').value);$('#qa').value='';pf='alles';rPractices();toast('Toegevoegd: '+t)});
 $('#pfilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(b){pf=b.dataset.pf;rPractices()}});
 
 function practiceSheet(id){
