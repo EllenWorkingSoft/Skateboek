@@ -204,13 +204,13 @@ textarea.t{min-height:84px;resize:vertical}
 {
 /* ---------- startinhoud ---------- */
 const LINES=[
+ {id:'rollen',name:'Kilometers maken',c:'#5b7f1f'},
  {id:'laag',name:'Laag en naar voren',c:'#f2600c'},
  {id:'remmen',name:'Remmen en stoppen',c:'#d4283f'},
  {id:'board',name:'Board laten bewegen',c:'#2f62f0'},
  {id:'flow',name:'Flow en lijnen',c:'#00968a'},
- {id:'ripper',name:'Ripper (surfskate)',c:'#7646e8'},
+ {id:'ripper',name:'Surf-Ripper',c:'#7646e8'},
  {id:'vallen',name:'Vallen',c:'#c98f00'},
- {id:'rollen',name:'Afzetten en rollen',c:'#5b7f1f'}
 ];
 const P=(id,line,title,text,easier,harder,o={})=>({id,line,title,text,easier,harder,status:'nieuw',...o});
 const SEED_PRACTICES=[
@@ -244,16 +244,18 @@ const SEED_PRACTICES=[
  P('uitzitten-stil','vallen','Uitzitten stilstaand','Zakken, op de billen landen, doorrollen over de rug, kin ingetrokken. Je ushiro ukemi, maar dan met doorglijden in de rijrichting. Altijd met beschermers.','Op gras of een mat.','Vanaf staan op het board, stilstaand.'),
  P('uitzitten-rol','vallen','Uitzitten op wandeltempo','Hetzelfde, vanaf een rollend board. Vanuit een lage houding val je 40 cm, geen hele lichaamslengte.','Bijna stilstaand rollen.','Iets meer vaart, met beschermers.'),
  P('knieslide','vallen','Knieslide','Wegglijden op je kniebeschermers.','','',{lesson:true}),
+ P('tocht','rollen','Afstand skaten','Gewoon rollen en kilometers maken. Onderweg oefen je vanzelf afzetten, balans en ritme. Log je route en hoe lang je onderweg was.','Een kort rondje. Stukjes lopen mag.','Langer onderweg, of een nieuwe route met andere ondergrond.'),
+ P('afzetten','rollen','Rustig afzetten','Lange, rustige pushes. Zet je voet dicht naast het board, duw naar achteren, en zet hem terug op het board. Daarna even uitrollen.','Eén keer afzetten en helemaal uitrollen.','Zo min mogelijk pushes van lantaarnpaal tot lantaarnpaal.'),
+ P('balans','rollen','Balans onderweg','Rollend je knieën laten veren en ver vooruit kijken. Verschuif je voeten een klein stukje en voel waar het board stabiel is.','Stilstaand op het board, op gras. Gewicht van voet naar voet.','Over klinkers en drempeltjes, zonder je armen te gebruiken.'),
  P('voeten','rollen','Voeten ontspannen','Gewicht over de hele voet, tenen los. Je scheenspier werkt hard als je tenen omhoog houdt voor balans. Check het af en toe onderweg.','Even stilstaan en je voeten voelen.','Tijdens een bocht ontspannen blijven.'),
- P('ander-been','rollen','Afzetten met het andere been','Verdeelt de belasting. En het is weer even onhandig, dus een nieuwe uitdaging.','Een paar keer per straat.','Een hele straat lang.'),
- P('tocht','rollen','Lange tocht','Een lange tocht. Stukjes lopen is prima.','Een korte ronde.','Een nieuwe route, met andere ondergrond.')
+ P('ander-been','rollen','Afzetten met het andere been','Verdeelt de belasting. En het is weer even onhandig, dus een nieuwe uitdaging.','Een paar keer per straat.','Een hele straat lang.')
 ];
 const SEED_BOARDS=[
  {id:'meow',name:'Meow',desc:'Skatepark, kleine harde wielen'},
  {id:'pirate',name:'Dinghy Pirate',desc:''},
  {id:'handstand',name:'Dinghy Handstand',desc:''},
  {id:'dipper',name:'Dipper',desc:'Longboard'},
- {id:'ripper',name:'Ripper',desc:'Longboard met Waterborne surf adapter'}
+ {id:'ripper',name:'Surf-Ripper',desc:'Longboard met Waterborne surf adapter'}
 ];
 const BODY=['soepel','sterk','fris','moe','stijf','schenen','pijntje'];
 const MINS=[15,30,45,60,90,120];
@@ -269,6 +271,8 @@ function load(){
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!S.practices)S=fresh();
   for(const k of ['sessions','videos','statusLog','plCache'])S[k]=S[k]||[];
+  const rb=S.boards.find(b=>b.id==='ripper');if(rb&&rb.name==='Ripper'){rb.name='Surf-Ripper';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  const ot=S.practices.find(p=>p.id==='tocht');if(ot&&ot.title==='Lange tocht'){const n=SEED_PRACTICES.find(p=>p.id==='tocht');Object.assign(ot,{title:n.title,text:n.text,easier:n.easier,harder:n.harder})}
   const have=new Set(S.practices.map(p=>p.id));
   SEED_PRACTICES.forEach(p=>{if(!have.has(p.id))S.practices.push(structuredClone(p))});
 }
@@ -284,6 +288,14 @@ const fdate=(s,o={day:'numeric',month:'short'})=>pd(s).toLocaleDateString('nl-NL
 const daysAgo=s=>Math.round((pd(today())-pd(s))/864e5);
 const lineOf=id=>LINES.find(l=>l.id===id)||LINES[0];
 const pr=id=>S.practices.find(p=>p.id===id);
+const SEEDIDX=Object.fromEntries(SEED_PRACTICES.map((p,i)=>[p.id,i]));
+const inLine=lid=>S.practices.filter(p=>p.line===lid).sort((a,b)=>(SEEDIDX[a.id]??1e4)-(SEEDIDX[b.id]??1e4));
+const DMINS=[10,15,20,30,45,60,90];
+const routes=()=>{const m=new Map();[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{const d=s.distance;if(d&&d.route){const k=d.route+'|'+(d.minutes||'');if(!m.has(k))m.set(k,d)}});return[...m.values()].slice(0,6)};
+const fkm=k=>String(Math.round(k*10)/10).replace('.',',');
+const fhours=m=>m<60?m+' min':(Math.round(m/6)/10).toString().replace('.',',')+' uur';
+function distStats(){const ds=S.sessions.filter(s=>s.distance&&(s.distance.minutes||s.distance.km));const by={};ds.forEach(s=>{const r=s.distance.route||'zonder route';const o=by[r]||(by[r]={n:0,min:0});o.n++;o.min+=s.distance.minutes||0});
+  return{n:ds.length,min:ds.reduce((a,s)=>a+(s.distance.minutes||0),0),km:ds.reduce((a,s)=>a+(s.distance.km||0),0),by}}
 const bname=id=>(S.boards.find(b=>b.id===id)||{name:id}).name;
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const ptime=s=>{s=String(s||'').trim();if(!s)return null;let m=s.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];m=s.match(/^(?:(\d+)m)?(?:(\d+)s?)?$/);if(m&&(m[1]||m[2]))return(+m[1]||0)*60+(+m[2]||0);return null};
@@ -366,7 +378,8 @@ function pCard(p){const l=lineOf(p.line);
 function logForm(s){
   const isNew=!s;s=s||{date:today(),boards:[],where:'',practices:[],surprise:'',body:[],bodyNote:'',minutes:null};
   const st=stats();
-  const order=[...S.practices].sort((a,b)=>(b.status==='spelen')-(a.status==='spelen')||((st[b.id]||{}).last||'').localeCompare((st[a.id]||{}).last||''));
+  const base=p=>LINES.findIndex(l=>l.id===p.line)*1e5+(SEEDIDX[p.id]??1e4);
+  const order=[...S.practices].sort((a,b)=>(b.status==='spelen')-(a.status==='spelen')||((st[b.id]||{}).last||'').localeCompare((st[a.id]||{}).last||'')||base(a)-base(b));
   const places=[...new Set(S.sessions.map(x=>x.where).filter(Boolean).reverse())].slice(0,6);
   const h=`<form id="logf">
   <label class="f">Board</label><div class="row">${chips(S.boards.map(b=>[b.id,b.name]),s.boards,'b')}</div>
@@ -374,6 +387,13 @@ function logForm(s){
   ${places.length?`<div class="row" style="margin-top:8px">${places.map(p=>`<button type="button" class="chip" data-place="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}
   <label class="f">Waar speelde ik mee</label><div class="row" id="lp">${chips(order.slice(0,10).map(p=>[p.id,p.title]),s.practices,'p')}</div>
   <details style="margin-top:8px"><summary class="sub" style="padding:8px 0;cursor:pointer">Alle oefeningen</summary><div class="row">${chips(order.slice(10).map(p=>[p.id,p.title]),s.practices,'p')}</div></details>
+  <div id="distbox" class="card" style="margin-top:14px"${s.practices.includes('tocht')?'':' hidden'}>
+   <b>Afstand skaten</b>
+   ${routes().length?`<div class="row" style="margin-top:10px">${routes().map(r=>`<button type="button" class="chip" data-route="${esc(r.route)}" data-rmin="${r.minutes||''}" data-rkm="${r.km||''}">${esc(r.route)}${r.minutes?' · '+r.minutes+' min':''}</button>`).join('')}</div>`:''}
+   <label class="f" for="dr">Route</label><input class="t" id="dr" value="${esc((s.distance||{}).route||'')}" placeholder="Bijv. naar The Mall" autocomplete="off">
+   <label class="f">Hoe lang onderweg</label><div class="row">${chips(DMINS.map(m=>[String(m),m+' min']),s.distance&&s.distance.minutes?[String(s.distance.minutes)]:[],'dm')}</div>
+   <label class="f" for="dk">Kilometers <small>(mag leeg)</small></label><input class="t" id="dk" inputmode="decimal" value="${s.distance&&s.distance.km?fkm(s.distance.km):''}" placeholder="bijv. 3,5">
+  </div>
   <label class="f" for="ls">Wat verraste me? Wat leerde ik?</label><textarea class="t" id="ls" placeholder="Eén zin is genoeg">${esc(s.surprise)}</textarea>
   <label class="f">Hoe voelde mijn lijf</label><div class="row">${chips(BODY.map(b=>[b,b]),s.body||[],'bd')}</div>
   <input class="t" id="lbn" style="margin-top:8px" value="${esc(s.bodyNote||'')}" placeholder="Iets erbij? (mag leeg)">
@@ -385,10 +405,14 @@ function logForm(s){
     const f=sh.querySelector('#logf');
     f.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
       if(b.dataset.place!==undefined){f.querySelector('#lw').value=b.dataset.place;return}
+      if(b.dataset.route!==undefined){f.querySelector('#dr').value=b.dataset.route;f.querySelector('#dk').value=b.dataset.rkm?fkm(+b.dataset.rkm):'';f.querySelectorAll('[data-dm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dm===b.dataset.rmin));return}
       if(b.dataset.m!==undefined){f.querySelectorAll('[data-m]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'))}
-      toggleChip(b)});
+      if(b.dataset.dm!==undefined){f.querySelectorAll('[data-dm]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'))}
+      toggleChip(b);
+      if(b.dataset.p==='tocht')f.querySelector('#distbox').hidden=!f.querySelectorAll('[data-p=tocht][aria-pressed=true]').length});
     f.addEventListener('submit',e=>{e.preventDefault();
       const rec={id:s.id||uid(),date:f.querySelector('#ld').value||today(),boards:picked(f,'b'),where:f.querySelector('#lw').value.trim(),practices:[...new Set(picked(f,'p'))],surprise:f.querySelector('#ls').value.trim(),body:picked(f,'bd'),bodyNote:f.querySelector('#lbn').value.trim(),minutes:+(picked(f,'m')[0]||0)||null,saved:s.saved||Date.now()};
+      if(rec.practices.includes('tocht')){const km=parseFloat(f.querySelector('#dk').value.replace(',','.'));rec.distance={route:f.querySelector('#dr').value.trim(),minutes:+(picked(f,'dm')[0]||0)||null,km:km>0?km:null}}else rec.distance=null;
       if(isNew)S.sessions.push(rec);else S.sessions[S.sessions.findIndex(x=>x.id===s.id)]=rec;
       save();refresh();
       if(isNew&&rec.practices.length)afterLog(rec);else{closeSheet();toast('Bewaard')}
@@ -406,7 +430,7 @@ function setStatus(id,st,btn){const p=pr(id);if(!p||p.status===st)return;p.statu
 
 /* ---------- kaart ---------- */
 function rMap(){
-  $('#map').innerHTML=LINES.map(l=>{const ps=S.practices.filter(p=>p.line===l.id);if(!ps.length)return'';
+  $('#map').innerHTML=LINES.map(l=>{const ps=inLine(l.id);if(!ps.length)return'';
     let seen=false,hinted=false;
     const st=ps.map(p=>{let hint=false;if(p.status!=='nieuw')seen=true;else if(seen&&!hinted&&!p.lesson){hint=true;hinted=true}
       return `<button class="st${p.next?' nx':''}${hint?' hint':''}" data-act="practice" data-id="${esc(p.id)}"><i class="dot ${p.status}${p.lesson?' les':''}"></i><span>${esc(p.title)}${p.lesson?'<small>les</small>':p.next?'<small>volgende stap</small>':''}</span></button>`}).join('');
@@ -419,7 +443,7 @@ function rPractices(){
   const F=[['alles','Alles'],['nieuw','Nieuw'],['spelen','Aan het spelen'],['lijf','In mijn lijf'],['les','Voor de les']];
   $('#pfilter').innerHTML=F.map(([v,l])=>`<button class="chip" data-pf="${v}" aria-pressed="${pf===v}">${l}</button>`).join('');
   const ok=p=>pf==='alles'||(pf==='les'?p.lesson:p.status===pf&&!(pf==='nieuw'&&p.lesson));
-  const h=LINES.map(l=>{const ps=S.practices.filter(p=>p.line===l.id&&ok(p));if(!ps.length)return'';return `<h3 class="h" style="display:flex;gap:8px;align-items:center"><i style="width:14px;height:14px;border-radius:4px;background:${l.c}"></i>${esc(l.name)}</h3><div class="plist">${ps.map(p=>pItem(p,true)).join('')}</div>`}).join('');
+  const h=LINES.map(l=>{const ps=inLine(l.id).filter(ok);if(!ps.length)return'';return `<h3 class="h" style="display:flex;gap:8px;align-items:center"><i style="width:14px;height:14px;border-radius:4px;background:${l.c}"></i>${esc(l.name)}</h3><div class="plist">${ps.map(p=>pItem(p,true)).join('')}</div>`}).join('');
   $('#plist').innerHTML=h||'<p class="empty">Niets in dit filter.</p>';
 }
 $('#pfilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(b){pf=b.dataset.pf;rPractices()}});
@@ -428,10 +452,11 @@ function practiceSheet(id){
   const p=pr(id);if(!p)return;const l=lineOf(p.line);const r=stats()[id];
   const clips=S.videos.filter(v=>(v.practices||[]).includes(id));
   const links=(p.links||[]).map(pr).filter(Boolean);
-  const sameLine=S.practices.filter(x=>x.line===p.line);const i=sameLine.indexOf(p);const nx=sameLine[i+1];
+  const sameLine=inLine(p.line);const i=sameLine.indexOf(p);const nx=sameLine[i+1];
   const h=pCard(p)+
    `<div class="seg" style="--c:${l.c}">${Object.entries(ST).map(([k,v])=>`<button data-act="setst" data-id="${esc(p.id)}" data-st="${k}" aria-pressed="${p.status===k}">${v}</button>`).join('')}</div>
     <p class="sub" style="margin:10px 0 0">${r?`${r.n}× gespeeld · laatst ${esc(fdate(r.last))} · eerste keer ${esc(fdate(r.first))}`:'Nog niet gespeeld in een sessie.'}${p.boards?` · past bij ${esc(p.boards.map(bname).join(', '))}`:''}</p>
+    ${id==='tocht'?distBlock():''}
     <h3 class="h">Clips</h3>${clips.length?`<div class="vlist">${clips.map(vItem).join('')}</div>`:'<p class="empty">Nog geen clip bij deze oefening.</p>'}
     <button class="btn" style="margin-top:10px" data-act="addvideo" data-pid="${esc(p.id)}">+ Clip of video koppelen</button>
     ${nx||links.length?`<h3 class="h">Verder op de kaart</h3><div class="plist">${[nx,...links].filter(Boolean).map(p=>pItem(p)).join('')}</div>`:''}
@@ -440,6 +465,10 @@ function practiceSheet(id){
   openSheet(l.name,h,sh=>{const n=sh.querySelector('#pn');n.addEventListener('change',()=>{p.note=n.value.trim();save();toast('Bewaard')})},
     ()=>{const n=$('#sheet #pn');if(n&&n.value.trim()!==(p.note||'')){p.note=n.value.trim();save()}});
 }
+function distBlock(){const d=distStats();if(!d.n)return'<p class="sub">Log een sessie met Afstand skaten, dan zie je hier je routes.</p>';
+  return `<h3 class="h">Onderweg</h3><div class="figs"><div class="fig"><b>${d.n}</b><span>keer onderweg</span></div><div class="fig"><b>${esc(fhours(d.min))}</b><span>gerold</span></div><div class="fig"><b>${d.km?esc(fkm(d.km)):'–'}</b><span>km</span></div></div>${routeBars(d)}`}
+function routeBars(d){const rs=Object.entries(d.by).sort((a,b)=>b[1].n-a[1].n).slice(0,6);if(!rs.length)return'';const mx=Math.max(...rs.map(r=>r[1].n));
+  return `<div class="card bars" style="margin-top:10px">${rs.map(([r,o])=>`<div class="bar"><span>${esc(r)}</span><div><i style="width:${o.n/mx*100}%;background:#5b7f1f"></i></div><span>${o.n}×</span></div>`).join('')}</div>`}
 function practiceForm(p){
   const isNew=!p;p=p||{line:'laag',title:'',text:'',easier:'',harder:''};
   openSheet(isNew?'Eigen oefening':'Oefening bewerken',`<form id="pform">
@@ -564,12 +593,13 @@ function videoForm(o={}){
 function rBack(){
   const ss=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)||(b.saved||0)-(a.saved||0));
   if(!ss.length){$('#back').innerHTML='<div class="card"><div class="quote">Hier groeit je terugblik. Eerste keren, verrassingen, welke boards je pakte.</div></div>';return}
-  const mins=ss.reduce((a,s)=>a+(s.minutes||0),0);
+  const mins=ss.reduce((a,s)=>a+(s.minutes||(s.distance&&s.distance.minutes)||0),0);
   const first=ss[ss.length-1].date;
   let h=`<div class="figs"><div class="fig"><b>${ss.length}</b><span>sessies</span></div><div class="fig"><b>${(mins/60).toFixed(mins%60?1:0).replace('.',',')}</b><span>uur op een board</span></div><div class="fig"><b>${esc(fdate(first))}</b><span>eerste sessie</span></div></div>`;
   // een tijdje terug
   const back=[[7,'Een week geleden'],[30,'Een maand geleden'],[91,'Drie maanden geleden'],[365,'Een jaar geleden']].map(([d,l])=>{const s=ss.find(x=>Math.abs(daysAgo(x.date)-d)<=Math.max(2,d/15));return s&&[l,s]}).filter(Boolean).pop();
   if(back)h+=`<h3 class="h">${back[0]}</h3>${sessItem(back[1])}`;
+  const dd=distStats();if(dd.n)h+=`<h3 class="h">Onderweg</h3><p class="sub" style="margin:-4px 0 10px">${dd.n}× afstand geskatet · ${esc(fhours(dd.min))}${dd.km?' · '+esc(fkm(dd.km))+' km':''}</p>${routeBars(dd)}`;
   // eerste keren
   const st=stats();const ev=[];
   Object.entries(st).forEach(([id,r])=>{const p=pr(id);p&&ev.push({d:r.first,t:`Eerste keer <b>${esc(p.title)}</b>`})});
@@ -588,8 +618,8 @@ function rBack(){
   $('#back').innerHTML=h;
 }
 function sessItem(s){const ps=(s.practices||[]).map(pr).filter(Boolean).map(p=>p.title);
-  return `<button class="sess" data-act="editsess" data-id="${esc(s.id)}"><div class="row sp"><b>${esc(fdate(s.date,{weekday:'short',day:'numeric',month:'short'}))}${s.where?' · '+esc(s.where):''}</b><span class="sub">${s.minutes?s.minutes+' min':''}</span></div>
-   <div class="sub">${esc((s.boards||[]).map(bname).join(', '))}${ps.length?' · '+esc(ps.join(', ')):''}</div>${s.surprise?`<div style="margin-top:6px">${esc(s.surprise)}</div>`:''}</button>`}
+  return `<button class="sess" data-act="editsess" data-id="${esc(s.id)}"><div class="row sp"><b>${esc(fdate(s.date,{weekday:'short',day:'numeric',month:'short'}))}${s.where?' · '+esc(s.where):''}</b><span class="sub">${(s.minutes||(s.distance&&s.distance.minutes))?(s.minutes||s.distance.minutes)+' min':''}</span></div>
+   <div class="sub">${esc((s.boards||[]).map(bname).join(', '))}${ps.length?' · '+esc(ps.join(', ')):''}</div>${s.distance&&(s.distance.route||s.distance.minutes)?`<div class="sub">Onderweg: ${esc([s.distance.route,s.distance.minutes&&s.distance.minutes+' min',s.distance.km&&fkm(s.distance.km)+' km'].filter(Boolean).join(' · '))}</div>`:''}${s.surprise?`<div style="margin-top:6px">${esc(s.surprise)}</div>`:''}</button>`}
 
 /* ---------- instellingen ---------- */
 function settings(){
