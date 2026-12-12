@@ -381,11 +381,9 @@ function logForm(s){
   const st=stats();
   const base=p=>LINES.findIndex(l=>l.id===p.line)*1e5+(SEEDIDX[p.id]??1e4);
   const order=[...S.practices].sort((a,b)=>(b.status==='spelen')-(a.status==='spelen')||((st[b.id]||{}).last||'').localeCompare((st[a.id]||{}).last||'')||base(a)-base(b));
-  const places=[...new Set(S.sessions.map(x=>x.where).filter(Boolean).reverse())].slice(0,6);
   const h=`<form id="logf">
   <label class="f">Board</label><div class="row">${chips(S.boards.map(b=>[b.id,b.name]),s.boards,'b')}</div>
-  <label class="f" for="lw">Waar</label><input class="t" id="lw" value="${esc(s.where)}" placeholder="Bijv. de Vliet, skatepark, rondje wijk" autocomplete="off">
-  ${places.length?`<div class="row" style="margin-top:8px">${places.map(p=>`<button type="button" class="chip" data-place="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}
+  <label class="f" for="lw">Waar</label><input class="t" id="lw" value="${esc(s.where)}" placeholder="Waar was je, en hoe was het daar?" autocomplete="off">
   <label class="f">Waar speelde ik mee</label><div class="row" id="lp">${chips(order.slice(0,10).map(p=>[p.id,p.title]),s.practices,'p')}</div>
   <details style="margin-top:8px"><summary class="sub" style="padding:8px 0;cursor:pointer">Alle oefeningen</summary><div class="row">${chips(order.slice(10).map(p=>[p.id,p.title]),s.practices,'p')}</div></details>
   <div id="distbox" class="card" style="margin-top:14px"${s.practices.includes('tocht')?'':' hidden'}>
@@ -405,7 +403,6 @@ function logForm(s){
   openSheet(isNew?'Sessie loggen':'Sessie aanpassen',h,sh=>{
     const f=sh.querySelector('#logf');
     f.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
-      if(b.dataset.place!==undefined){f.querySelector('#lw').value=b.dataset.place;return}
       if(b.dataset.route!==undefined){f.querySelector('#dr').value=b.dataset.route;f.querySelector('#dk').value=b.dataset.rkm?fkm(+b.dataset.rkm):'';f.querySelectorAll('[data-dm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dm===b.dataset.rmin));return}
       if(b.dataset.m!==undefined){f.querySelectorAll('[data-m]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'))}
       if(b.dataset.dm!==undefined){f.querySelectorAll('[data-dm]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'))}
