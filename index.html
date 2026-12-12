@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skateboek</title>
+<meta name="theme-color" content="#17171a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Skateboek">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efede8,#111113);--card:light-dark(#ffffff,#1c1c20);--ink:light-dark(#17171a,#f2f0ea);
+--mute:light-dark(#66645f,#a09e97);--line:light-dark(#dcd8d0,#2d2d33);--soft:light-dark(#e4e1da,#26262b);
+--head:#17171a;--acc:#ff3d7f;--acc2:#ffd400;--accink:#17171a;
+--f:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:12px}
+header h1{font-size:24px;font-weight:900;letter-spacing:-.01em;flex:1}
+header h1 span{color:var(--acc)}
+.iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:#ffffff14;color:#fff;display:grid;place-items:center}
+.iconbtn svg{width:22px;height:22px}
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--head);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{border:0;background:none;color:#ffffff99;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;padding:6px 0;min-height:52px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{color:var(--acc)}
+</style>
+<header>
+  <h1>Skate<span>boek</span></h1>
+  <button class="iconbtn" data-act="settings" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+</header>
+
+<style>
+section.view{display:none}section.view.on{display:block}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:18px;background:var(--acc);color:var(--accink);font-size:20px;font-weight:900}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--soft);font-weight:700}
+.btn.pri{background:var(--acc);color:var(--accink)}
+.btn.ghost{background:none;border:2px solid var(--line)}
+.btn.warn{background:none;color:#d93a2b}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.h{font-size:20px;margin:22px 0 10px}
+.sub{color:var(--mute);font-size:14px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--mute);padding:8px 0}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.tag.les{background:var(--acc2);color:#17171a}
+.tag.nx{background:transparent;border:1.5px dashed var(--mute)}
+.quote{font-size:19px;font-weight:700;line-height:1.35}
+.quote::before{content:"“";color:var(--acc);font-size:40px;line-height:0;vertical-align:-14px;margin-right:4px}
+.plist{display:grid;gap:8px}
+.pitem{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border:0;background:var(--card);border-radius:14px;padding:12px 14px;min-height:56px}
+.pitem b{display:block;font-size:16px}
+.pitem .sub{display:block}
+.dot{flex:none;width:18px;height:18px;border-radius:50%;border:3px solid var(--c,#888);background:var(--card)}
+.dot.spelen{background:linear-gradient(90deg,var(--c) 50%,var(--card) 50%)}
+.dot.lijf{background:var(--c)}
+.dot.les{border-style:dashed}
+</style>
+
+<main>
+<section class="view" id="v-vandaag">
+  <button class="big" data-act="log"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Sessie loggen</button>
+  <div id="today-body"></div>
+</section>
+
+<style>
+.line{margin-bottom:22px}
+.line h3{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:4px}
+.line h3 i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:10px 4px 6px;gap:0}
+.st{flex:0 0 104px;scroll-snap-align:start;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;padding:0 4px;text-align:center;font-size:13px;font-weight:700;line-height:1.2;min-height:96px}
+.st::before{content:"";position:absolute;top:13px;left:0;right:0;height:6px;background:var(--c);z-index:0}
+.st:first-child::before{left:50%}.st:last-child::before{right:50%}
+.st.nx::before{background:repeating-linear-gradient(90deg,var(--c) 0 8px,transparent 8px 14px)}
+.st .dot{width:32px;height:32px;border-width:5px;position:relative;z-index:1}
+.st.hint .dot{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent)}
+.st small{display:block;font-weight:800;font-size:11px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:4px 0 18px}
+.key span{display:flex;align-items:center;gap:6px}.key .dot{--c:var(--ink);width:14px;height:14px;border-width:2.5px}
+</style>
+<section class="view" id="v-kaart">
+  <h2 style="font-size:28px">Je kaart</h2>
+  <p class="sub" style="margin:4px 0 10px">Lijnen, geen ladder. Tik een station om erheen te gaan. Een gloed betekent: dit ligt nu voor de hand.</p>
+  <div class="key"><span><i class="dot"></i>nieuw</span><span><i class="dot spelen"></i>aan het spelen</span><span><i class="dot lijf"></i>zit in mijn lijf</span><span><i class="dot les"></i>voor de les</span></div>
+  <div id="map"></div>
+</section>
+
+<section class="view" id="v-oefenen">
+  <div class="row sp"><h2 style="font-size:28px">Oefeningen</h2><button class="btn" data-act="newpractice">+ Eigen</button></div>
+  <div class="row" id="pfilter" style="margin:12px 0 4px"></div>
+  <div id="plist"></div>
+</section>
+
+<style>
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+.vid>div,.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid.mirror iframe{transform:scaleX(-1)}
+.thumbs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px}
+.th{flex:0 0 160px;scroll-snap-align:start;border:0;background:none;text-align:start;padding:0;font-size:13px;font-weight:700;line-height:1.25}
+.th img,.vi img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--soft);display:block}
+.th span{display:block;margin-top:6px}
+.th.on img{outline:3px solid var(--acc)}
+.vlist{display:grid;gap:10px}
+.vi{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;border:0;background:var(--card);border-radius:14px;padding:8px;text-align:start;width:100%}
+.vi b{display:block;font-size:15px;line-height:1.25}
+.offline{background:var(--soft);border-radius:14px;padding:16px;color:var(--mute)}
+</style>
+<section class="view" id="v-videos">
+  <div class="row sp"><h2 style="font-size:28px">Video's</h2><button class="btn" data-act="addvideo">+ Video</button></div>
+  <h3 class="h" style="margin-top:14px">Je playlist</h3>
+  <div id="pl-box"></div>
+  <h3 class="h">Clips en losse video's</h3>
+  <p class="sub" style="margin:-4px 0 10px">Een clip is een stukje van een video. Hij loopt in een lus, mag langzaam, en kan gespiegeld.</p>
+  <div id="vlist" class="vlist"></div>
+</section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fig{background:var(--head);color:#fff;border-radius:16px;padding:14px}
+.fig b{display:block;font-size:34px;font-weight:900;line-height:1}
+.fig span{font-size:13px;color:#ffffffb0}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl time{font-weight:800;color:var(--mute);font-size:14px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 32px;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.bar div{height:14px;border-radius:7px;background:var(--soft)}.bar div i{display:block;height:100%;border-radius:7px;background:var(--acc)}
+.sess{display:block;width:100%;text-align:start;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.sess b{font-size:16px}
+</style>
+<section class="view" id="v-terug">
+  <h2 style="font-size:28px;margin-bottom:12px">Terugblik</h2>
+  <div id="back"></div>
+</section>
+
+<style>
+.scrim{position:fixed;inset:0;background:#0009;z-index:20;display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;max-width:720px;margin:0 auto;overscroll-behavior:contain}
+.sheet.on{transform:none}
+.sheet:not(.on){visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+a.btn{color:inherit}
+.grab{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-8px;background:var(--bg);padding:8px 0 10px;z-index:2}
+.grab h2{font-size:22px}
+.close{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);font-size:22px;font-weight:700}
+label.f{display:block;font-weight:800;margin:18px 0 8px}
+label.f small{font-weight:500;color:var(--mute)}
+input.t,textarea.t,select.t{width:100%;font-size:16px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea.t{min-height:84px;resize:vertical}
+.pcard{border-radius:18px;overflow:hidden;background:var(--card);margin-bottom:12px}
+.pcard .band{background:var(--c);color:#fff;padding:14px 16px}
+.pcard .band small{font-weight:800;opacity:.9}
+.pcard .band h3{font-size:26px;margin-top:2px}
+.pcard .in{padding:14px 16px}
+.pcard p{margin:0 0 10px}
+.dial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.dial div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
+.dial b{display:block;font-size:13px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:48px;font-weight:800;font-size:14px;line-height:1.15;padding:4px}
+.seg button[aria-pressed=true]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ctl .chip{min-height:44px}
+.clock{font-variant-numeric:tabular-nums;font-weight:800;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:800;padding:12px 18px;border-radius:999px;z-index:30;display:none}
+.toast.on{display:block}
+</style>
+</main>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="vandaag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Vandaag</button>
+  <button data-tab="kaart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17c4 0 4-10 9-10s5 10 9 10"/><circle cx="3.5" cy="17" r="1.5"/><circle cx="12" cy="7" r="1.5"/><circle cx="20.5" cy="17" r="1.5"/></svg>Kaart</button>
+  <button data-tab="oefenen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="3" width="13" height="17" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h9"/></svg>Oefenen</button>
+  <button data-tab="videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Video's</button>
+  <button data-tab="terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Terugblik</button>
+</nav>
+
+<script>
+{
+/* ---------- startinhoud ---------- */
+const LINES=[
+ {id:'laag',name:'Laag en naar voren',c:'#f2600c'},
+ {id:'remmen',name:'Remmen en stoppen',c:'#d4283f'},
+ {id:'board',name:'Board laten bewegen',c:'#2f62f0'},
+ {id:'flow',name:'Flow en lijnen',c:'#00968a'},
+ {id:'ripper',name:'Ripper (surfskate)',c:'#7646e8'},
+ {id:'vallen',name:'Vallen',c:'#c98f00'},
+ {id:'rollen',name:'Afzetten en rollen',c:'#5b7f1f'}
+];
+const P=(id,line,title,text,easier,harder,o={})=>({id,line,title,text,easier,harder,status:'nieuw',...o});
+const SEED_PRACTICES=[
+ P('houding','laag','Laag en naar voren','Knieën licht gebogen, alsof ze veren. Gewicht boven de voorste voet. Kijk vooruit, niet naar je voeten. Spanning trekt je lijf naar achteren, en juist dan schiet het board onder je uit. Voelt iets spannend? Zakken en naar voren.','Eerst stilstaand, op gras of tapijt.','Houd het vast terwijl je over klinkers rolt.',{links:['uitzitten-stil','zak-tik']}),
+ P('laag-rollend','laag','Rollend laag worden','Maak je zo klein mogelijk op vlakke grond. Tik rollend met een hand de grond aan.','Alleen door je knieën zakken. Hand nog niet naar de grond.','Tik met je andere hand. Of twee keer achter elkaar.'),
+ P('zak-tik','laag','Zak en tik','Net vóór een overgang tik je met een hand je voorste knie of schoen aan. Dan zit je vanzelf laag, met je gewicht naar voren.','Eerst op vlakke grond, bij een voeg in de stoep.','Tik later, vlak voor de overgang.'),
+ P('overgang-klein','laag','Kleine overgangen','Een verlaagde stoeprand of een inrit. Steeds net vóór de overgang zakken, gewicht boven de voorste voet. Hoe hoog je gaat, bepaal je zelf.','Op wandeltempo.','Iets meer vaart.'),
+ P('overgang-stoep','laag','Stoepje en glooiing','Een gewoon stoepje af, of een glooiing. Hetzelfde idee: laag, naar voren, kijk vooruit.','Stap eerst af en kijk hoe hoog het is.','Een glooiing met meer vaart, en er dan uit carven.'),
+ P('helling','laag','Helling af','Hellingen af, en de overgang van helling naar vlak.','','',{lesson:true}),
+ P('voetrem','remmen','Voetrem op een doel','Gewicht op het voorste been, die knie gebogen. Achterste voet plat over de grond laten slepen. Stop precies bij een lantaarnpaal of een voeg.','Wandeltempo, en een doel ver weg.','Meer vaart, en een doel dichterbij.'),
+ P('uitstappen','remmen','Bewust uitstappen','Kies zelf wanneer je eraf stapt en uitrent. Dan ben je er klaar voor als er een takje ligt.','Heel langzaam rollen.','Uitstappen naar je andere kant. Of op een teken dat je vooraf kiest.'),
+ P('s-bochten','remmen','Remmen met bochten','Grote S-bochten nemen vaart weg zonder te stoppen.','Op een brede, vlakke plek.','Op een flauwe helling.'),
+ P('voetrem-vaart','remmen','Voetrem vanaf meer vaart','Dezelfde voetrem, maar vanaf fietstempo. Langer slepen. Rustig en laag blijven.','Eerst op halve vaart.','Stoppen binnen vijf tegels.',{next:true}),
+ P('een-voet','board','Op één voet rijden','Rollend de achterste voet laten zweven, of ermee op het board tikken. Hoe lang houd je het vol?','Tikken in plaats van zweven.','Tel de tegels die je haalt.'),
+ P('tic-tac','board','Tic-tac','Tail een beetje indrukken, zodat de voorwielen net loskomen. Neus een stukje naar links, neerzetten, dan naar rechts. Zo kom je vooruit zonder af te zetten. De zwaai komt uit schouders en romp. Op de Dinghy gaat het stroever door de zachte wielen, maar op klinkers juist beter.','Stilstaand. Alleen de neus optillen en neerzetten.','Hoeveel meter haal je zonder afzetten? Probeer klinkers.',{links:['kt90-stil']}),
+ P('kt90-stil','board','Kick turn 90° stilstaand','Achterste voet op de tail, voorste voet net achter de voorste boutjes. Tail naar beneden, voorwielen los. Draai eerst je schouders, heupen en board volgen vanzelf. Voorwielen neer in de nieuwe richting.','Een hand op een muur of hek.','Naar de hielenkant én naar de tenenkant.'),
+ P('kt90-rol','board','Kick turn 90° rollend','Hetzelfde, maar rollend op wandeltempo.','Bijna stilstaand rollen.','Om een paaltje heen met één kick turn.'),
+ P('kt180','board','Kick turn 180°','Een halve draai. Probeer beide kanten: tenenkant en hielenkant voelen heel anders.','Twee kick turns van 90° achter elkaar.','Rollend, en daarna gewoon doorrijden.'),
+ P('kt-ramp','board','Kick turn op een ramp','Bovenaan een ramp omkeren. De basis voor het skatepark.','','',{lesson:true,boards:['meow']}),
+ P('manual','board','Manual','Rijden op de achterwielen. Je leunt naar achteren, dus het board kan onder je uit schieten.','','',{lesson:true}),
+ P('slalom','flow','Slalom','Om putdeksels, paaltjes en boomspiegels heen.','Ver uit elkaar.','Dichter op elkaar, of met meer vaart.'),
+ P('lijnen','flow','Lijnen volgen','Volg een voeg, een rand of een patroon in de tegels.','Een rechte lijn.','Een lijn met bochten. Of op één voet.'),
+ P('carven','flow','Carven','De schouders draaien eerst, het board volgt. Zak in de bocht wat door je knieën en kom er weer uit omhoog. Op een lichte glooiing voel je dat je er vaart van krijgt.','Grote, rustige bochten.','Kleinere bochten, sneller achter elkaar.',{links:['vaart-zonder','pumpen']}),
+ P('pumpen','flow','Pumpen op een glooiing','Vaart maken door te zakken en omhoog te komen op de golving van de grond. Carven is de opstap.','Eén glooiing.','Twee glooiingen achter elkaar zonder afzetten.',{next:true}),
+ P('pumptrack','flow','Pumptrack','Een rondje pumptrack, zo veel mogelijk zonder afzetten.','Alleen het rechte stuk met de bulten.','Een heel rondje zonder afzetten.',{next:true}),
+ P('vaart-zonder','ripper','Vaart maken zonder afzetten','Zakken in de bocht, omhoog komen eruit. Het ritme geeft de vaart, niet de kracht.','Eén keer afzetten om te beginnen.','Op een heel licht oplopend stuk.',{boards:['ripper']}),
+ P('golfjes','ripper','Klein beginnen','Kleine golfjes vanuit de schouders, dan steeds groter. Wanneer gaat het board sneller in plaats van alleen heen en weer?','Stilstaand de beweging voelen.','Zo klein mogelijk, en toch vaart houden.',{boards:['ripper']}),
+ P('hoe-ver','ripper','Hoe ver kom ik?','Eén keer afzetten, dan alleen pompen. Van lantaarnpaal naar lantaarnpaal, en elke keer een paal verder.','Halverwege mag je nog een keer afzetten.','Eén paal verder dan vorige keer.',{boards:['ripper']}),
+ P('golvend','ripper','Golvend onderweg','Flowen tijdens het rijden, als een surfer op een golf.','Op een rustig fietspad.','Een hele straat in één ritme.',{boards:['ripper']}),
+ P('cutback','ripper','Cutback','Een grote bocht terug naar waar je vandaan kwam, als op een golf. Schouders leiden. Kijk waar je heen wilt.','Een halve cutback: een bocht van 90°.','Cutback, en meteen weer pompen.',{next:true,boards:['ripper']}),
+ P('uitzitten-stil','vallen','Uitzitten stilstaand','Zakken, op de billen landen, doorrollen over de rug, kin ingetrokken. Je ushiro ukemi, maar dan met doorglijden in de rijrichting. Altijd met beschermers.','Op gras of een mat.','Vanaf staan op het board, stilstaand.'),
+ P('uitzitten-rol','vallen','Uitzitten op wandeltempo','Hetzelfde, vanaf een rollend board. Vanuit een lage houding val je 40 cm, geen hele lichaamslengte.','Bijna stilstaand rollen.','Iets meer vaart, met beschermers.'),
+ P('knieslide','vallen','Knieslide','Wegglijden op je kniebeschermers.','','',{lesson:true}),
+ P('voeten','rollen','Voeten ontspannen','Gewicht over de hele voet, tenen los. Je scheenspier werkt hard als je tenen omhoog houdt voor balans. Check het af en toe onderweg.','Even stilstaan en je voeten voelen.','Tijdens een bocht ontspannen blijven.'),
+ P('ander-been','rollen','Afzetten met het andere been','Verdeelt de belasting. En het is weer even onhandig, dus een nieuwe uitdaging.','Een paar keer per straat.','Een hele straat lang.'),
+ P('tocht','rollen','Lange tocht','Een lange tocht. Stukjes lopen is prima.','Een korte ronde.','Een nieuwe route, met andere ondergrond.')
+];
+const SEED_BOARDS=[
+ {id:'meow',name:'Meow',desc:'Skatepark, kleine harde wielen'},
+ {id:'pirate',name:'Dinghy Pirate',desc:''},
+ {id:'handstand',name:'Dinghy Handstand',desc:''},
+ {id:'dipper',name:'Dipper',desc:'Longboard'},
+ {id:'ripper',name:'Ripper',desc:'Longboard met Waterborne surf adapter'}
+];
+const BODY=['soepel','sterk','fris','moe','stijf','schenen','pijntje'];
+const MINS=[15,30,45,60,90,120];
+const ST={nieuw:'Nieuw',spelen:'Aan het spelen',lijf:'Zit in mijn lijf'};
+
+/* ---------- opslag ---------- */
+const KEY='skateboek-v1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let S;
+function fresh(){return{v:1,boards:structuredClone(SEED_BOARDS),practices:structuredClone(SEED_PRACTICES),sessions:[],videos:[],statusLog:[],playlist:'PLVDyLFu6vUbo',plCache:[]}}
+function load(){
+  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+  if(!S||!S.practices)S=fresh();
+  for(const k of ['sessions','videos','statusLog','plCache'])S[k]=S[k]||[];
+  const have=new Set(S.practices.map(p=>p.id));
+  SEED_PRACTICES.forEach(p=>{if(!have.has(p.id))S.practices.push(structuredClone(p))});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Opslaan lukte niet')}}
+load();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---------- hulp ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fdate=(s,o={day:'numeric',month:'short'})=>pd(s).toLocaleDateString('nl-NL',o);
+const daysAgo=s=>Math.round((pd(today())-pd(s))/864e5);
+const lineOf=id=>LINES.find(l=>l.id===id)||LINES[0];
+const pr=id=>S.practices.find(p=>p.id===id);
+const bname=id=>(S.boards.find(b=>b.id===id)||{name:id}).name;
+const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const ptime=s=>{s=String(s||'').trim();if(!s)return null;let m=s.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];m=s.match(/^(?:(\d+)m)?(?:(\d+)s?)?$/);if(m&&(m[1]||m[2]))return(+m[1]||0)*60+(+m[2]||0);return null};
+function ytParse(u){
+  u=String(u||'').trim();let id=null,t=null;
+  try{const x=new URL(u.startsWith('http')?u:'https://'+u);
+    if(x.hostname.includes('youtu.be'))id=x.pathname.slice(1).split('/')[0];
+    else{id=x.searchParams.get('v');if(!id){const m=x.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/);if(m)id=m[2]}}
+    const tt=x.searchParams.get('t')||x.searchParams.get('start');if(tt)t=ptime(tt.replace(/s$/,''))??ptime(tt);
+  }catch(e){}
+  if(!id&&/^[\w-]{11}$/.test(u))id=u;
+  return id?{id,t}:null;
+}
+function plParse(u){u=String(u||'').trim();try{const x=new URL(u.startsWith('http')?u:'https://'+u);const l=x.searchParams.get('list');if(l)return l;const m=x.pathname.match(/\/channel\/(UC[\w-]+)/);if(m)return'UU'+m[1].slice(2)}catch(e){}return /^[\w-]{10,}$/.test(u)?u:''}
+const thumb=id=>'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/mqdefault.jpg';
+function stats(){const m={};S.sessions.forEach(s=>(s.practices||[]).forEach(id=>{const r=m[id]||(m[id]={n:0,last:null,first:null});r.n++;if(!r.last||s.date>r.last)r.last=s.date;if(!r.first||s.date<r.first)r.first=s.date}));return m}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+const chips=(items,sel,attr)=>items.map(([v,l])=>`<button type="button" class="chip" data-${attr}="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(l)}</button>`).join('');
+function toggleChip(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}
+const picked=(root,attr)=>[...root.querySelectorAll(`[data-${attr}][aria-pressed=true]`)].map(b=>b.dataset[attr]);
+
+/* ---------- sheet ---------- */
+let onClose=null;
+function openSheet(title,html,mount,close){
+  if(onClose){const f=onClose;onClose=null;f()}
+  const sh=$('#sheet');
+  sh.innerHTML=`<div class="grab"><h2>${esc(title)}</h2><button class="close" data-act="close" aria-label="Sluiten">×</button></div>`+html;
+  $('#scrim').classList.add('on');sh.classList.add('on');sh.scrollTop=0;
+  onClose=close||null;mount&&mount(sh);
+}
+function closeSheet(){if(onClose){const f=onClose;onClose=null;f()}$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+/* ---------- tabs ---------- */
+let tab='vandaag';
+function show(t){
+  if(!document.getElementById('v-'+t))t='vandaag';
+  if(tab==='videos'&&t!=='videos')killPl();
+  tab=t;
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+t));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
+  ({vandaag:rToday,kaart:rMap,oefenen:rPractices,videos:rVideos,terug:rBack})[t]();
+  window.scrollTo(0,0);
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){history.replaceState(null,'','#'+b.dataset.tab);show(b.dataset.tab)}});
+function refresh(){({vandaag:rToday,kaart:rMap,oefenen:rPractices,videos:rVList,terug:rBack})[tab]()}
+
+/* ---------- vandaag ---------- */
+let drawBoard='';
+function rToday(){
+  const playing=S.practices.filter(p=>p.status==='spelen');
+  const surprises=S.sessions.filter(s=>s.surprise);
+  const q=surprises.length?surprises[Math.floor(Math.random()*surprises.length)]:null;
+  const last=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  let h='';
+  if(q)h+=`<div class="card" style="margin-top:14px"><div class="sub" style="margin-bottom:6px">Uit je logboek, ${esc(fdate(q.date,{day:'numeric',month:'long'}))}</div><div class="quote">${esc(q.surprise)}</div></div>`;
+  else h+=`<div class="card" style="margin-top:14px"><div class="quote">Na je eerste sessie komen hier je eigen woorden terug.</div></div>`;
+  h+=`<h3 class="h">Waar je nu mee speelt</h3>`;
+  h+=playing.length?`<div class="plist">${playing.map(p=>pItem(p)).join('')}</div>`:`<p class="empty">Nog niets. Zet een oefening op "aan het spelen" en hij staat hier.</p>`;
+  h+=`<h3 class="h">Trek een kaart</h3><div class="card"><p class="sub" style="margin:0 0 10px">Voor als je een duwtje wilt. Kies een board, of niet.</p><div class="row" id="drawb">${chips([['','Maakt niet uit'],...S.boards.map(b=>[b.id,b.name])],[drawBoard],'db')}</div><button class="btn pri" style="margin-top:14px;width:100%" data-act="draw">Trek een kaart</button></div>`;
+  if(last)h+=`<h3 class="h">Laatste sessie</h3>${sessItem(last)}`;
+  $('#today-body').innerHTML=h;
+}
+function pItem(p,inLine){const l=lineOf(p.line);const n=(stats()[p.id]||{}).n||0;const sub=inLine?[p.lesson?'voor de les':p.next?'volgende stap':ST[p.status],n?n+'× gespeeld':''].filter(Boolean).join(' · '):l.name+(n?` · ${n}× gespeeld`:'');
+  return `<button class="pitem" data-act="practice" data-id="${esc(p.id)}"><i class="dot ${p.status}${p.lesson?' les':''}" style="--c:${l.c}"></i><span><b>${esc(p.title)}</b><span class="sub">${esc(sub)}</span></span></button>`}
+function draw(){
+  const st=stats();
+  const pool=S.practices.filter(p=>!p.lesson&&(!drawBoard||!p.boards||p.boards.includes(drawBoard)));
+  if(!pool.length)return toast('Geen kaarten voor dit board');
+  const w=pool.map(p=>{const r=st[p.id];let x=r?Math.min(daysAgo(r.last),40)+2:30;if(p.status==='spelen')x+=12;if(p.status==='lijf')x*=.5;return x});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(r>w[i]){r-=w[i];i++}
+  const p=pool[Math.min(i,pool.length-1)];
+  openSheet('Je kaart',pCard(p)+`<div class="row"><button class="btn pri" data-act="draw">Nog een kaart</button><button class="btn" data-act="practice" data-id="${esc(p.id)}">Open oefening</button></div>`);
+}
+function pCard(p){const l=lineOf(p.line);
+  return `<div class="pcard" style="--c:${l.c}"><div class="band"><small>${esc(l.name)}</small><h3>${esc(p.title)}</h3></div><div class="in">${p.text?`<p>${esc(p.text)}</p>`:''}${p.lesson?`<p><span class="tag les">voor de les</span></p>`:''}${(p.easier||p.harder)?`<div class="dial"><div><b>Makkelijker</b>${esc(p.easier||'–')}</div><div><b>Moeilijker</b>${esc(p.harder||'–')}</div></div>`:''}</div></div>`}
+
+/* ---------- sessie loggen ---------- */
+function logForm(s){
+  const isNew=!s;s=s||{date:today(),boards:[],where:'',practices:[],surprise:'',body:[],bodyNote:'',minutes:null};
+  const st=stats();
+  const order=[...S.practices].sort((a,b)=>(b.status==='spelen')-(a.status==='spelen')||((st[b.id]||{}).last||'').localeCompare((st[a.id]||{}).last||''));
+  const places=[...new Set(S.sessions.map(x=>x.where).filter(Boolean).reverse())].slice(0,6);
+  const h=`<form id="logf">
+  <label class="f">Board</label><div class="row">${chips(S.boards.map(b=>[b.id,b.name]),s.boards,'b')}</div>
+  <label class="f" for="lw">Waar</label><input class="t" id="lw" value="${esc(s.where)}" placeholder="Bijv. de Vliet, skatepark, rondje wijk" autocomplete="off">
+  ${places.length?`<div class="row" style="margin-top:8px">${places.map(p=>`<button type="button" class="chip" data-place="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}
+  <label class="f">Waar speelde ik mee</label><div class="row" id="lp">${chips(order.slice(0,10).map(p=>[p.id,p.title]),s.practices,'p')}</div>
+  <details style="margin-top:8px"><summary class="sub" style="padding:8px 0;cursor:pointer">Alle oefeningen</summary><div class="row">${chips(order.slice(10).map(p=>[p.id,p.title]),s.practices,'p')}</div></details>
+  <label class="f" for="ls">Wat verraste me? Wat leerde ik?</label><textarea class="t" id="ls" placeholder="Eén zin is genoeg">${esc(s.surprise)}</textarea>
+  <label class="f">Hoe voelde mijn lijf</label><div class="row">${chips(BODY.map(b=>[b,b]),s.body||[],'bd')}</div>
+  <input class="t" id="lbn" style="margin-top:8px" value="${esc(s.bodyNote||'')}" placeholder="Iets erbij? (mag leeg)">
+  <label class="f">Hoe lang</label><div class="row">${chips(MINS.map(m=>[String(m),m>=120?'2 uur +':m>=60?(m/60).toString().replace('.',',')+' uur':m+' min']),s.minutes?[String(s.minutes)]:[],'m')}</div>
+  <label class="f" for="ld">Datum</label><input class="t" type="date" id="ld" value="${esc(s.date)}" max="${today()}">
+  <div class="row" style="margin-top:22px"><button class="btn pri" style="flex:1;min-height:54px;font-size:18px">Bewaar</button>${isNew?'':'<button type="button" class="btn warn" data-act="delsess">Verwijder</button>'}</div>
+  </form>`;
+  openSheet(isNew?'Sessie loggen':'Sessie aanpassen',h,sh=>{
+    const f=sh.querySelector('#logf');
+    f.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+      if(b.dataset.place!==undefined){f.querySelector('#lw').value=b.dataset.place;return}
+      if(b.dataset.m!==undefined){f.querySelectorAll('[data-m]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'))}
+      toggleChip(b)});
+    f.addEventListener('submit',e=>{e.preventDefault();
+      const rec={id:s.id||uid(),date:f.querySelector('#ld').value||today(),boards:picked(f,'b'),where:f.querySelector('#lw').value.trim(),practices:[...new Set(picked(f,'p'))],surprise:f.querySelector('#ls').value.trim(),body:picked(f,'bd'),bodyNote:f.querySelector('#lbn').value.trim(),minutes:+(picked(f,'m')[0]||0)||null,saved:s.saved||Date.now()};
+      if(isNew)S.sessions.push(rec);else S.sessions[S.sessions.findIndex(x=>x.id===s.id)]=rec;
+      save();refresh();
+      if(isNew&&rec.practices.length)afterLog(rec);else{closeSheet();toast('Bewaard')}
+    });
+    const del=sh.querySelector('[data-act=delsess]');
+    del&&del.addEventListener('click',()=>{if(del.dataset.sure){S.sessions=S.sessions.filter(x=>x.id!==s.id);save();closeSheet();refresh();toast('Verwijderd')}else{del.dataset.sure=1;del.textContent='Zeker weten?'}});
+  });
+}
+function afterLog(rec){
+  openSheet('Mooi, bewaard',`<p class="sub" style="margin:0 0 14px">Wil je bij een van deze oefeningen iets bijstellen? Hoeft niet.</p>`+rec.practices.map(id=>{const p=pr(id);if(!p)return'';const l=lineOf(p.line);
+    return `<div class="card"><b>${esc(p.title)}</b><div class="seg" style="--c:${l.c};margin-top:10px">${Object.entries(ST).map(([k,v])=>`<button data-act="setst" data-id="${esc(p.id)}" data-st="${k}" aria-pressed="${p.status===k}">${v}</button>`).join('')}</div></div>`}).join('')+`<button class="btn pri" style="width:100%;margin-top:6px" data-act="close">Klaar</button>`);
+}
+function setStatus(id,st,btn){const p=pr(id);if(!p||p.status===st)return;p.status=st;S.statusLog.push({pid:id,status:st,date:today()});save();
+  if(btn)btn.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn));refresh()}
+
+/* ---------- kaart ---------- */
+function rMap(){
+  $('#map').innerHTML=LINES.map(l=>{const ps=S.practices.filter(p=>p.line===l.id);if(!ps.length)return'';
+    let seen=false,hinted=false;
+    const st=ps.map(p=>{let hint=false;if(p.status!=='nieuw')seen=true;else if(seen&&!hinted&&!p.lesson){hint=true;hinted=true}
+      return `<button class="st${p.next?' nx':''}${hint?' hint':''}" data-act="practice" data-id="${esc(p.id)}"><i class="dot ${p.status}${p.lesson?' les':''}"></i><span>${esc(p.title)}${p.lesson?'<small>les</small>':p.next?'<small>volgende stap</small>':''}</span></button>`}).join('');
+    return `<div class="line" style="--c:${l.c}"><h3><i></i>${esc(l.name)}</h3><div class="track">${st}</div></div>`}).join('');
+}
+
+/* ---------- oefeningen ---------- */
+let pf='alles';
+function rPractices(){
+  const F=[['alles','Alles'],['nieuw','Nieuw'],['spelen','Aan het spelen'],['lijf','In mijn lijf'],['les','Voor de les']];
+  $('#pfilter').innerHTML=F.map(([v,l])=>`<button class="chip" data-pf="${v}" aria-pressed="${pf===v}">${l}</button>`).join('');
+  const ok=p=>pf==='alles'||(pf==='les'?p.lesson:p.status===pf&&!(pf==='nieuw'&&p.lesson));
+  const h=LINES.map(l=>{const ps=S.practices.filter(p=>p.line===l.id&&ok(p));if(!ps.length)return'';return `<h3 class="h" style="display:flex;gap:8px;align-items:center"><i style="width:14px;height:14px;border-radius:4px;background:${l.c}"></i>${esc(l.name)}</h3><div class="plist">${ps.map(p=>pItem(p,true)).join('')}</div>`}).join('');
+  $('#plist').innerHTML=h||'<p class="empty">Niets in dit filter.</p>';
+}
+$('#pfilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(b){pf=b.dataset.pf;rPractices()}});
+
+function practiceSheet(id){
+  const p=pr(id);if(!p)return;const l=lineOf(p.line);const r=stats()[id];
+  const clips=S.videos.filter(v=>(v.practices||[]).includes(id));
+  const links=(p.links||[]).map(pr).filter(Boolean);
+  const sameLine=S.practices.filter(x=>x.line===p.line);const i=sameLine.indexOf(p);const nx=sameLine[i+1];
+  const h=pCard(p)+
+   `<div class="seg" style="--c:${l.c}">${Object.entries(ST).map(([k,v])=>`<button data-act="setst" data-id="${esc(p.id)}" data-st="${k}" aria-pressed="${p.status===k}">${v}</button>`).join('')}</div>
+    <p class="sub" style="margin:10px 0 0">${r?`${r.n}× gespeeld · laatst ${esc(fdate(r.last))} · eerste keer ${esc(fdate(r.first))}`:'Nog niet gespeeld in een sessie.'}${p.boards?` · past bij ${esc(p.boards.map(bname).join(', '))}`:''}</p>
+    <h3 class="h">Clips</h3>${clips.length?`<div class="vlist">${clips.map(vItem).join('')}</div>`:'<p class="empty">Nog geen clip bij deze oefening.</p>'}
+    <button class="btn" style="margin-top:10px" data-act="addvideo" data-pid="${esc(p.id)}">+ Clip of video koppelen</button>
+    ${nx||links.length?`<h3 class="h">Verder op de kaart</h3><div class="plist">${[nx,...links].filter(Boolean).map(p=>pItem(p)).join('')}</div>`:''}
+    <label class="f" for="pn">Mijn aantekeningen</label><textarea class="t" id="pn" placeholder="Wat werkt voor mij">${esc(p.note||'')}</textarea>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-act="editpractice" data-id="${esc(p.id)}">Bewerk oefening</button></div>`;
+  openSheet(l.name,h,sh=>{const n=sh.querySelector('#pn');n.addEventListener('change',()=>{p.note=n.value.trim();save();toast('Bewaard')})},
+    ()=>{const n=$('#sheet #pn');if(n&&n.value.trim()!==(p.note||'')){p.note=n.value.trim();save()}});
+}
+function practiceForm(p){
+  const isNew=!p;p=p||{line:'laag',title:'',text:'',easier:'',harder:''};
+  openSheet(isNew?'Eigen oefening':'Oefening bewerken',`<form id="pform">
+   <label class="f" for="fl">Lijn op de kaart</label><select class="t" id="fl">${LINES.map(l=>`<option value="${l.id}"${l.id===p.line?' selected':''}>${esc(l.name)}</option>`).join('')}</select>
+   <label class="f" for="ft">Naam</label><input class="t" id="ft" required value="${esc(p.title)}">
+   <label class="f" for="fx">Hoe gaat het</label><textarea class="t" id="fx">${esc(p.text)}</textarea>
+   <label class="f" for="fe">Makkelijker</label><input class="t" id="fe" value="${esc(p.easier)}">
+   <label class="f" for="fh">Moeilijker</label><input class="t" id="fh" value="${esc(p.harder)}">
+   <label class="f"><input type="checkbox" id="fles"${p.lesson?' checked':''} style="width:20px;height:20px;vertical-align:-4px"> Bewaren voor de les</label>
+   <div class="row" style="margin-top:18px"><button class="btn pri" style="flex:1">Bewaar</button>${isNew?'':'<button type="button" class="btn warn" id="pdel">Verwijder</button>'}</div></form>`,sh=>{
+    const f=sh.querySelector('#pform');
+    f.addEventListener('submit',e=>{e.preventDefault();
+      const v={line:f.querySelector('#fl').value,title:f.querySelector('#ft').value.trim(),text:f.querySelector('#fx').value.trim(),easier:f.querySelector('#fe').value.trim(),harder:f.querySelector('#fh').value.trim(),lesson:f.querySelector('#fles').checked};
+      if(!v.title)return;
+      if(isNew){const n={id:'eigen-'+uid(),status:'nieuw',custom:true,...v};S.practices.push(n);save();refresh();practiceSheet(n.id)}
+      else{Object.assign(p,v);save();refresh();practiceSheet(p.id)}
+    });
+    const d=sh.querySelector('#pdel');
+    d&&d.addEventListener('click',()=>{if(d.dataset.sure){S.practices=S.practices.filter(x=>x.id!==p.id);save();closeSheet();refresh();toast('Verwijderd')}else{d.dataset.sure=1;d.textContent='Zeker weten?'}});
+  });
+}
+
+/* ---------- YouTube ---------- */
+let ytP=null;
+function yt(){if(window.YT&&YT.Player)return Promise.resolve();
+  if(!ytP)ytP=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res()};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytP=null;rej()};document.head.appendChild(s)});
+  return ytP}
+const offlineBox='<div class="offline">Video\'s hebben internet nodig. De rest van de app werkt ook zonder.</div>';
+async function titleOf(id){
+  for(const u of['https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id),'https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)]){
+    try{const r=await fetch(u);if(r.ok){const j=await r.json();if(j.title)return j.title}}catch(e){}}
+  return ''}
+
+/* playlist */
+let PL=null;
+function killPl(){try{PL&&PL.destroy()}catch(e){}PL=null}
+function rVideos(){
+  killPl();
+  const box=$('#pl-box');
+  if(!S.playlist){box.innerHTML='<p class="empty">Nog geen playlist. Plak de link bij Instellingen (tandwiel).</p>';rVList();return}
+  box.innerHTML=`<div class="vid"><div id="plp"></div></div><div class="ctl"><button class="btn" data-act="plclip">Maak clip van deze video</button><a class="btn ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.youtube.com/playlist?list=${encodeURIComponent(S.playlist)}" target="_blank" rel="noopener">Open op YouTube</a></div><div class="thumbs" id="plthumbs" style="margin-top:12px"></div>`;
+  rThumbs();rVList();
+  if(!navigator.onLine){$('#plp').parentElement.outerHTML=offlineBox;return}
+  yt().then(()=>{if(tab!=='videos'||!$('#plp'))return;
+    PL=new YT.Player('plp',{playerVars:{listType:'playlist',list:S.playlist,playsinline:1,rel:0},events:{onReady:plSync,onStateChange:plSync}});
+  }).catch(()=>{const p=$('#plp');p&&(p.parentElement.outerHTML=offlineBox)});
+}
+async function plSync(){
+  if(!PL||!PL.getPlaylist)return;const ids=PL.getPlaylist();if(!ids||!ids.length)return;
+  const idx=PL.getPlaylistIndex?PL.getPlaylistIndex():-1;
+  const old=JSON.stringify(S.plCache.map(x=>x.id));
+  if(JSON.stringify(ids)!==old){const map=Object.fromEntries(S.plCache.map(x=>[x.id,x.title]));S.plCache=ids.map(id=>({id,title:map[id]||''}));save();rThumbs(idx);
+    for(const x of S.plCache)if(!x.title){x.title=await titleOf(x.id);}save();}
+  rThumbs(idx);
+}
+function rThumbs(idx){const t=$('#plthumbs');if(!t)return;
+  t.innerHTML=S.plCache.length?S.plCache.map((x,i)=>`<button class="th${i===idx?' on':''}" data-act="plat" data-i="${i}"><img src="${thumb(x.id)}" alt="" loading="lazy"><span>${esc(x.title||'Video '+(i+1))}</span></button>`).join(''):'';
+}
+
+/* clips */
+function vItem(v){const ps=(v.practices||[]).map(pr).filter(Boolean);
+  return `<button class="vi" data-act="play" data-id="${esc(v.id)}"><img src="${thumb(v.yt)}" alt="" loading="lazy"><span><b>${esc(v.title||'Video')}</b><span class="sub">${v.start!=null||v.end!=null?`clip ${fmt(v.start||0)}–${v.end!=null?fmt(v.end):'eind'}`:'hele video'}${ps.length?' · '+esc(ps.map(p=>p.title).join(', ')):''}</span></span></button>`}
+function rVList(){const l=$('#vlist');if(!l)return;const vs=[...S.videos].reverse();l.innerHTML=vs.length?vs.map(vItem).join(''):'<p class="empty">Nog leeg. Plak een YouTube-link via "+ Video", of maak een clip uit je playlist.</p>'}
+
+let CP=null,CT=null,clip={};
+function killClip(){clearInterval(CT);try{CP&&CP.destroy()}catch(e){}CP=null}
+function player(o){
+  /* o: {yt,start,end,title,rec} */
+  try{PL&&PL.pauseVideo&&PL.pauseVideo()}catch(e){}
+  clip={yt:o.yt,start:o.start??null,end:o.end??null,loop:true,rate:1,mirror:false,rec:o.rec||null,title:o.title||''};
+  const rec=clip.rec;
+  const h=`<div class="vid" id="cvid"><div id="cpl"></div></div>
+   <div class="row sp" style="margin-top:10px"><span class="clock" id="cclock">0:00</span><span class="clock" id="crange"></span></div>
+   <div class="ctl" id="crate">${[.25,.5,.75,1].map(r=>`<button class="chip" data-rate="${r}" aria-pressed="${r===1}">${r===1?'1×':String(r).replace('0.',',')+'×'}</button>`).join('')}</div>
+   <div class="ctl"><button class="chip" data-tog="loop" aria-pressed="true">Lus</button><button class="chip" data-tog="mirror" aria-pressed="false">Spiegel</button><button class="chip" data-act="back5">−5 s</button></div>
+   <div class="ctl"><button class="btn" data-act="setstart">Start = nu</button><button class="btn" data-act="setend">Eind = nu</button><button class="btn ghost" data-act="clearclip">Hele video</button></div>
+   <div class="row" style="margin-top:16px"><button class="btn pri" data-act="saveclip">${rec?'Clip bijwerken':'Bewaar als clip'}</button>${rec?`<button class="btn warn" data-act="delclip">Verwijder</button>`:''}<a class="btn ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="https://youtu.be/${encodeURIComponent(o.yt)}?t=${Math.floor(clip.start||0)}" target="_blank" rel="noopener">YouTube</a></div>`;
+  openSheet(o.title||'Video',h,sh=>{
+    showRange();
+    if(!navigator.onLine){sh.querySelector('#cvid').outerHTML=offlineBox;return}
+    yt().then(()=>{if(!$('#cpl'))return;
+      CP=new YT.Player('cpl',{videoId:clip.yt,playerVars:{start:Math.floor(clip.start||0),playsinline:1,rel:0,autoplay:1},events:{
+        onReady:e=>{try{e.target.setPlaybackRate(clip.rate);e.target.playVideo()}catch(x){}},
+        onStateChange:e=>{if(e.data===0&&clip.loop){CP.seekTo(clip.start||0,true);CP.playVideo()}}}});
+      CT=setInterval(()=>{if(!CP||!CP.getCurrentTime)return;const t=CP.getCurrentTime();const c=$('#cclock');c&&(c.textContent=fmt(t));
+        if(clip.end!=null&&t>=clip.end){if(clip.loop)CP.seekTo(clip.start||0,true);else CP.pauseVideo()}},200);
+    }).catch(()=>{const v=$('#cvid');v&&(v.outerHTML=offlineBox)});
+    sh.querySelector('#crate').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;clip.rate=+b.dataset.rate;sh.querySelectorAll('[data-rate]').forEach(x=>x.setAttribute('aria-pressed',x===b));try{CP.setPlaybackRate(clip.rate)}catch(x){}});
+    sh.querySelectorAll('[data-tog]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.tog;clip[k]=!clip[k];b.setAttribute('aria-pressed',clip[k]);if(k==='mirror')$('#cvid')&&$('#cvid').classList.toggle('mirror',clip.mirror)}));
+  },killClip);
+}
+function showRange(){const r=$('#crange');if(r)r.textContent=(clip.start!=null||clip.end!=null)?`clip ${fmt(clip.start||0)} – ${clip.end!=null?fmt(clip.end):'eind'}`:'hele video'}
+function now(){try{return CP.getCurrentTime()}catch(e){return null}}
+
+function videoForm(o={}){
+  /* o: {yt,start,end,title,pid,rec} */
+  const rec=o.rec;const sel=rec?rec.practices||[]:o.pid?[o.pid]:[];
+  const h=`<form id="vform">
+   ${o.yt?'':`<label class="f" for="vu">YouTube-link</label><input class="t" id="vu" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off">`}
+   <label class="f" for="vt">Titel <small>(vult zichzelf in als het lukt)</small></label><input class="t" id="vt" value="${esc(o.title||rec&&rec.title||'')}">
+   <div class="row" style="gap:12px"><div style="flex:1"><label class="f" for="vs">Start <small>m:ss</small></label><input class="t" id="vs" inputmode="numeric" value="${o.start!=null?fmt(o.start):''}" placeholder="0:00"></div>
+   <div style="flex:1"><label class="f" for="ve">Eind <small>m:ss</small></label><input class="t" id="ve" inputmode="numeric" value="${o.end!=null?fmt(o.end):''}" placeholder="leeg = einde"></div></div>
+   <label class="f">Bij welke oefening</label><div class="row">${chips(S.practices.map(p=>[p.id,p.title]).sort((a,b)=>sel.includes(b[0])-sel.includes(a[0])),sel,'p')}</div>
+   <label class="f" for="vn">Notitie</label><textarea class="t" id="vn" placeholder="Waar let ik op">${esc(rec&&rec.note||'')}</textarea>
+   <button class="btn pri" style="width:100%;margin-top:18px;min-height:52px">Bewaar</button></form>`;
+  openSheet(rec?'Clip bijwerken':'Video toevoegen',h,sh=>{
+    const f=sh.querySelector('#vform');
+    f.addEventListener('click',e=>{const b=e.target.closest('.chip');b&&toggleChip(b)});
+    const u=f.querySelector('#vu');
+    u&&u.addEventListener('change',async()=>{const x=ytParse(u.value);if(!x)return toast('Dat lijkt geen YouTube-link');if(x.t!=null&&!f.querySelector('#vs').value)f.querySelector('#vs').value=fmt(x.t);const t=f.querySelector('#vt');if(!t.value){t.value=await titleOf(x.id)}});
+    f.addEventListener('submit',async e=>{e.preventDefault();
+      let id=o.yt;if(!id){const x=ytParse(u.value);if(!x)return toast('Plak eerst een YouTube-link');id=x.id}
+      const v={yt:id,title:f.querySelector('#vt').value.trim(),start:ptime(f.querySelector('#vs').value),end:ptime(f.querySelector('#ve').value),practices:picked(f,'p'),note:f.querySelector('#vn').value.trim()};
+      if(!v.title)v.title=await titleOf(id)||'Video';
+      if(rec)Object.assign(rec,v);else S.videos.push({id:uid(),added:today(),...v});
+      save();closeSheet();refresh();toast('Bewaard');
+    });
+  });
+}
+
+/* ---------- terugblik ---------- */
+function rBack(){
+  const ss=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)||(b.saved||0)-(a.saved||0));
+  if(!ss.length){$('#back').innerHTML='<div class="card"><div class="quote">Hier groeit je terugblik. Eerste keren, verrassingen, welke boards je pakte.</div></div>';return}
+  const mins=ss.reduce((a,s)=>a+(s.minutes||0),0);
+  const first=ss[ss.length-1].date;
+  let h=`<div class="figs"><div class="fig"><b>${ss.length}</b><span>sessies</span></div><div class="fig"><b>${(mins/60).toFixed(mins%60?1:0).replace('.',',')}</b><span>uur op een board</span></div><div class="fig"><b>${esc(fdate(first))}</b><span>eerste sessie</span></div></div>`;
+  // een tijdje terug
+  const back=[[7,'Een week geleden'],[30,'Een maand geleden'],[91,'Drie maanden geleden'],[365,'Een jaar geleden']].map(([d,l])=>{const s=ss.find(x=>Math.abs(daysAgo(x.date)-d)<=Math.max(2,d/15));return s&&[l,s]}).filter(Boolean).pop();
+  if(back)h+=`<h3 class="h">${back[0]}</h3>${sessItem(back[1])}`;
+  // eerste keren
+  const st=stats();const ev=[];
+  Object.entries(st).forEach(([id,r])=>{const p=pr(id);p&&ev.push({d:r.first,t:`Eerste keer <b>${esc(p.title)}</b>`})});
+  S.statusLog.filter(x=>x.status==='lijf').forEach(x=>{const p=pr(x.pid);p&&ev.push({d:x.date,t:`<b>${esc(p.title)}</b> zit in je lijf`})});
+  const byB={};ss.forEach(s=>(s.boards||[]).forEach(b=>{if(!byB[b]||s.date<byB[b])byB[b]=s.date}));
+  Object.entries(byB).forEach(([b,d])=>ev.push({d,t:`Eerste sessie op de <b>${esc(bname(b))}</b>`}));
+  ev.sort((a,b)=>b.d.localeCompare(a.d));
+  h+=`<h3 class="h">Eerste keren</h3><div class="card"><ul class="tl">${ev.slice(0,14).map(e=>`<li><time>${esc(fdate(e.d))}</time><span>${e.t}</span></li>`).join('')}</ul></div>`;
+  // verrassingen
+  const sur=ss.filter(s=>s.surprise);
+  if(sur.length)h+=`<h3 class="h">Wat je verraste</h3><div class="card"><ul class="tl">${sur.slice(0,12).map(s=>`<li><time>${esc(fdate(s.date))}</time><span>${esc(s.surprise)}</span></li>`).join('')}</ul></div>`;
+  // boards
+  const bc={};ss.forEach(s=>(s.boards||[]).forEach(b=>bc[b]=(bc[b]||0)+1));const mx=Math.max(1,...Object.values(bc));
+  if(Object.keys(bc).length)h+=`<h3 class="h">Welke boards</h3><div class="card bars">${S.boards.filter(b=>bc[b.id]).sort((a,b)=>bc[b.id]-bc[a.id]).map(b=>`<div class="bar"><span>${esc(b.name)}</span><div><i style="width:${bc[b.id]/mx*100}%"></i></div><span>${bc[b.id]}</span></div>`).join('')}</div>`;
+  h+=`<h3 class="h">Alle sessies</h3>${ss.map(sessItem).join('')}`;
+  $('#back').innerHTML=h;
+}
+function sessItem(s){const ps=(s.practices||[]).map(pr).filter(Boolean).map(p=>p.title);
+  return `<button class="sess" data-act="editsess" data-id="${esc(s.id)}"><div class="row sp"><b>${esc(fdate(s.date,{weekday:'short',day:'numeric',month:'short'}))}${s.where?' · '+esc(s.where):''}</b><span class="sub">${s.minutes?s.minutes+' min':''}</span></div>
+   <div class="sub">${esc((s.boards||[]).map(bname).join(', '))}${ps.length?' · '+esc(ps.join(', ')):''}</div>${s.surprise?`<div style="margin-top:6px">${esc(s.surprise)}</div>`:''}</button>`}
+
+/* ---------- instellingen ---------- */
+function settings(){
+  const h=`<label class="f" for="spl">YouTube-playlist <small>(link of ID)</small></label><input class="t" id="spl" value="${S.playlist?'https://www.youtube.com/playlist?list='+esc(S.playlist):''}" inputmode="url" autocomplete="off">
+   <p class="sub" style="margin:6px 0 0">Een kanaal-link met /channel/UC… werkt ook. Een @naam niet: gebruik dan de playlist.</p>
+   <h3 class="h">Boards</h3><div id="sb">${S.boards.map(b=>`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><input class="t" data-bn="${esc(b.id)}" value="${esc(b.name)}" style="flex:1"><input class="t" data-bd="${esc(b.id)}" value="${esc(b.desc||'')}" placeholder="omschrijving" style="flex:1.4"></div>`).join('')}</div>
+   <button class="btn" data-act="addboard">+ Board</button>
+   <button class="btn pri" style="width:100%;margin-top:18px" data-act="savesettings">Bewaar instellingen</button>
+   <h3 class="h">Backup</h3>
+   <p class="sub" style="margin:0 0 10px">Alles staat alleen op dit toestel. Maak af en toe een backup, en zet de app op je beginscherm: dan bewaart je telefoon de gegevens het best.</p>
+   <div class="row"><button class="btn" data-act="export">Download backup</button><button class="btn" data-act="copy">Kopieer backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Zet backup terug<input type="file" accept="application/json,.json,.txt" id="imp" hidden></label></div>
+   <p class="sub" style="margin-top:22px">${S.sessions.length} sessies · ${S.videos.length} video's · ${S.practices.length} oefeningen</p>`;
+  openSheet('Instellingen',h,sh=>{
+    sh.querySelector('#imp').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;
+      try{const d=JSON.parse(await file.text());if(!d.practices||!d.sessions)throw 0;localStorage.setItem(KEY,JSON.stringify(d));load();closeSheet();show(tab);toast('Backup teruggezet')}catch(x){toast('Dit bestand kan ik niet lezen')}});
+  });
+}
+function saveSettings(){
+  const sh=$('#sheet');
+  const raw=sh.querySelector('#spl').value.trim();const id=raw?plParse(raw):'';
+  if(raw&&!id)return toast('Die playlist-link snap ik niet');
+  if(id!==S.playlist){S.playlist=id;S.plCache=[]}
+  sh.querySelectorAll('[data-bn]').forEach(i=>{const b=S.boards.find(x=>x.id===i.dataset.bn);if(b&&i.value.trim())b.name=i.value.trim()});
+  sh.querySelectorAll('[data-bd]').forEach(i=>{const b=S.boards.find(x=>x.id===i.dataset.bd);if(b)b.desc=i.value.trim()});
+  save();closeSheet();show(tab);toast('Bewaard');
+}
+function backupText(){return JSON.stringify(S,null,1)}
+
+/* ---------- klikken ---------- */
+document.addEventListener('click',e=>{
+  const db=e.target.closest('[data-db]');if(db){drawBoard=db.dataset.db;db.parentElement.querySelectorAll('[data-db]').forEach(x=>x.setAttribute('aria-pressed',x===db));return}
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  switch(a){
+   case'close':closeSheet();break;
+   case'log':logForm();break;
+   case'editsess':logForm(S.sessions.find(s=>s.id===id));break;
+   case'practice':killClip();practiceSheet(id);break;
+   case'setst':setStatus(id,b.dataset.st,b);break;
+   case'draw':draw();break;
+   case'newpractice':practiceForm();break;
+   case'editpractice':practiceForm(pr(id));break;
+   case'addvideo':killClip();videoForm({pid:b.dataset.pid});break;
+   case'play':{const v=S.videos.find(x=>x.id===id);v&&player({yt:v.yt,start:v.start,end:v.end,title:v.title,rec:v});break}
+   case'plat':try{PL.playVideoAt(+b.dataset.i)}catch(x){}rThumbs(+b.dataset.i);break;
+   case'plclip':{let vid=null,t=0,title='';try{vid=PL.getVideoData().video_id;t=PL.getCurrentTime();title=PL.getVideoData().title}catch(x){}
+     if(!vid)return toast('Start eerst een video in de playlist');player({yt:vid,start:Math.floor(t),title});break}
+   case'setstart':{const t=now();if(t!=null){clip.start=Math.floor(t);if(clip.end!=null&&clip.end<=clip.start)clip.end=null;showRange()}break}
+   case'setend':{const t=now();if(t!=null){clip.end=Math.ceil(t);if(clip.start==null)clip.start=0;if(clip.end<=clip.start)clip.end=null;showRange();try{CP.seekTo(clip.start,true)}catch(x){}}break}
+   case'clearclip':clip.start=null;clip.end=null;showRange();break;
+   case'back5':{const t=now();t!=null&&CP.seekTo(Math.max(0,t-5),true);break}
+   case'saveclip':{const c={...clip};killClip();videoForm({yt:c.yt,start:c.start,end:c.end,title:c.title,rec:c.rec});break}
+   case'delclip':if(b.dataset.sure){S.videos=S.videos.filter(v=>v!==clip.rec);save();closeSheet();refresh();toast('Verwijderd')}else{b.dataset.sure=1;b.textContent='Zeker weten?'}break;
+   case'settings':settings();break;
+   case'savesettings':saveSettings();break;
+   case'addboard':{const n={id:'b-'+uid(),name:'Nieuw board',desc:''};S.boards.push(n);save();settings();break}
+   case'export':{const blob=new Blob([backupText()],{type:'application/json'});const u=URL.createObjectURL(blob);const x=document.createElement('a');x.href=u;x.download='skateboek-backup-'+today()+'.json';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);break}
+   case'copy':navigator.clipboard.writeText(backupText()).then(()=>toast('Gekopieerd'),()=>toast('Kopiëren lukte niet'));break;
+  }
+});
+
+/* ---------- start ---------- */
+show((location.hash||'').slice(1)||'vandaag');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
