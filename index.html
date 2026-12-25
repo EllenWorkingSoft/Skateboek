@@ -252,9 +252,9 @@ const K=(id,path,title,steps)=>({id,path,title,steps});
 const SEED_SKILLS=[
  K('afzetten','wortels','Afzetten',['afzetten','voeten']),
  K('balans','wortels','Balans',['balans','een-voet']),
- K('remmen','wortels','Remmen',['voetrem','s-bochten']),
+ K('remmen','wortels','Remmen',['rem-standbeen','voetrem','rem-boogjes','rem-bergop','rem-vallijn','s-bochten']),
  K('uitstappen','wortels','Uitstappen',['uitstappen']),
- K('carven','wortels','Carven',['slalom','lijnen','carven']),
+ K('carven','wortels','Carven',['hakkenbocht','slalom','lijnen','carven']),
  K('laag','wortels','Laag en naar voren',['houding','laag-rollend','zak-tik']),
  K('overgangen','wortels','Overgangen',['overgang-klein','overgang-stoep','helling']),
  K('vallen','wortels','Vallen',['uitzitten-stil','uitzitten-rol','knieslide']),
@@ -287,8 +287,13 @@ const SEED_PRACTICES=[
  P('balans','Balans onderweg','Rollend je knieën laten veren en ver vooruit kijken. Verschuif je voeten een klein stukje en voel waar het board stabiel is.','Stilstaand op het board, op gras. Gewicht van voet naar voet.','Over klinkers en drempeltjes, zonder je armen te gebruiken.'),
  P('een-voet','Op één voet rijden','Rollend de achterste voet laten zweven, of ermee op het board tikken. Hoe lang houd je het vol?','Tikken in plaats van zweven.','Tel de tegels die je haalt.'),
  P('voetrem','Voetrem op een doel','Gewicht op het voorste been, die knie gebogen. Achterste voet plat over de grond laten slepen. Stop precies bij een lantaarnpaal of een voeg.','Wandeltempo, en een doel ver weg.','Meer vaart, en een doel dichterbij.'),
- P('s-bochten','Remmen met bochten','Grote S-bochten nemen vaart weg zonder te stoppen.','Op een brede, vlakke plek.','Op een flauwe helling.'),
+ P('rem-standbeen','Standbeen laten dragen','Leun goed op je voorste been, het been dat op het board blijft. Pas als dat been je echt draagt, is je achterste voet vrij om te remmen.','Stilstaand voelen: al je gewicht op het voorste been.','Rollend, en je achterste voet even laten zweven.'),
+ P('rem-boogjes','Halve boogjes op de helling','Rol rustig dwars over de helling. Stuur een klein stukje naar beneden en draai meteen terug naar dwars. Je gaat níet door de vallijn, je voelt alleen even de neus naar beneden. Eerst op je tenen, dan op je hakken.','Heel flauwe helling, bijna geen vaart.','Steeds iets langer naar beneden wijzen voor je terugdraait.'),
+ P('rem-bergop','Eén bocht bergop tot stilstand','Eén lange bocht die eindigt met je neus iets de helling op. De zwaartekracht remt je af en je staat vanzelf stil, zonder te springen.','Naar je tenenkant.','Naar je hakkenkant.'),
+ P('rem-vallijn','Door de vallijn','Eén keer langzaam van tenen-dwars naar hakken-dwars, op de flauwste plek. Het enge moment is als de neus recht naar beneden wijst: kijk waar je heen wilt, niet naar het lage stuk. Hoe langzamer, hoe minder eng.','Bovenaan beginnen, met bijna geen vaart.','Van hakken naar tenen, en weer terug.'),
+ P('s-bochten','S-bochten de glooiing af','Grote, ronde bochten, lang in de bocht blijven en steeds dwars op de helling eindigen. Groot en traag: het tegenovergestelde van pompen.','Twee bochten, dan uitstappen.','De hele glooiing af, en onderaan de voetrem.'),
  P('uitstappen','Bewust uitstappen','Kies zelf wanneer je eraf stapt en uitrent. Dan ben je er klaar voor als er een takje ligt.','Heel langzaam rollen.','Uitstappen naar je andere kant. Of op een teken dat je vooraf kiest.'),
+ P('hakkenbocht','Hakkenbocht op vlak','Grote bochten naar je hielenkant, op vlakke grond. Zak alsof je op een krukje gaat zitten, armen naar voren. Laag, maar je gewicht blijft boven het board en gaat niet naar achteren. Kijk waar je heen wilt, schouders eerst.','Heel langzaam, één grote boog.','S-bochten: tenen, hakken, tenen.'),
  P('slalom','Slalom','Om putdeksels, paaltjes en boomspiegels heen.','Ver uit elkaar.','Dichter op elkaar, of met meer vaart.'),
  P('lijnen','Lijnen volgen','Volg een voeg, een rand of een patroon in de tegels.','Een rechte lijn.','Een lijn met bochten. Of op één voet.'),
  P('carven','Carven','De schouders draaien eerst, het board volgt. Zak in de bocht wat door je knieën en kom er weer uit omhoog. Op een lichte glooiing voel je dat je er vaart van krijgt.','Grote, rustige bochten.','Kleinere bochten, sneller achter elkaar.',{links:['vaart-zonder','pumpen']}),
@@ -359,9 +364,9 @@ function load(){
   S.trainer=S.trainer||{lastAsked:null,project:'',advice:[]};
   const rb=S.boards.find(b=>b.id==='ripper');if(rb&&rb.name==='Ripper')rb.name='Surf-Ripper';
   const ren=(id,old)=>{const o=S.practices.find(p=>p.id===id);const n=SEED_PRACTICES.find(p=>p.id===id);if(o&&n&&o.title===old)Object.assign(o,{title:n.title,text:n.text,easier:n.easier,harder:n.harder})};
-  ren('tocht','Lange tocht');ren('tic-tac','Tic-tac');
+  ren('tocht','Lange tocht');ren('tic-tac','Tic-tac');ren('s-bochten','Remmen met bochten');
   const have=new Set(S.practices.map(p=>p.id));
-  SEED_PRACTICES.forEach(p=>{if(!have.has(p.id))S.practices.push(structuredClone(p))});
+  const added=new Set();SEED_PRACTICES.forEach(p=>{if(!have.has(p.id)){S.practices.push(structuredClone(p));added.add(p.id)}});
   if(!S.skills)S.skills=[];
   const hs=new Set(S.skills.map(k=>k.id));
   SEED_SKILLS.forEach(k=>{if(!hs.has(k.id))S.skills.push(structuredClone(k))});
@@ -369,10 +374,11 @@ function load(){
   S.practices.forEach(p=>{if(!p.skill||!byId[p.skill])p.skill=SKILL_OF[p.id]||'eigen';delete p.line});
   S.skills.forEach(k=>{k.steps=(k.steps||[]).filter(id=>S.practices.some(p=>p.id===id&&p.skill===k.id))});
   S.practices.forEach(p=>{const k=byId[p.skill];if(k&&!k.steps.includes(p.id))k.steps.push(p.id)});
+  SEED_SKILLS.forEach(sd=>{const k=byId[sd.id];if(!k||!sd.steps.some(id=>added.has(id)))return;k.steps=[...sd.steps.filter(id=>k.steps.includes(id)),...k.steps.filter(id=>!sd.steps.includes(id))]});
   S.v=2;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Opslaan lukte niet')}}
-load();
+load();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* ---------- hulp ---------- */
