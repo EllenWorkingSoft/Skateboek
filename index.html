@@ -86,34 +86,54 @@ section.view{display:none}section.view.on{display:block}
 </section>
 
 <style>
-.line{margin-bottom:22px}
-.line h3{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:4px}
-.line h3 i{width:14px;height:14px;border-radius:4px;background:var(--c)}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:10px 4px 6px;gap:0}
-.st{flex:0 0 104px;scroll-snap-align:start;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;padding:0 4px;text-align:center;font-size:13px;font-weight:700;line-height:1.2;min-height:96px}
-.st::before{content:"";position:absolute;top:13px;left:0;right:0;height:6px;background:var(--c);z-index:0}
-.st:first-child::before{left:50%}.st:last-child::before{right:50%}
-.st.nx::before{background:repeating-linear-gradient(90deg,var(--c) 0 8px,transparent 8px 14px)}
-.st .dot{width:32px;height:32px;border-width:5px;position:relative;z-index:1}
-.st.hint .dot{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent)}
-.st small{display:block;font-weight:800;font-size:11px;color:var(--mute)}
-.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:4px 0 18px}
-.key span{display:flex;align-items:center;gap:6px}.key .dot{--c:var(--ink);width:14px;height:14px;border-width:2.5px}
+.paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pcol{display:flex;flex-direction:column}
+.ph{text-align:center;font-weight:800;font-size:14px;line-height:1.15;color:var(--c);min-height:42px}
+.ph small{display:block;font-weight:600;font-size:11px;color:var(--mute);margin-top:2px}
+.pk{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;position:relative;flex:1;padding-bottom:14px}
+.pk::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--c);opacity:.45}
+.nd{position:relative;z-index:1;width:100%;border-radius:12px;padding:8px 4px;min-height:60px;font-size:13px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;border:2px solid var(--line);background:var(--card)}
+.nd b{font-weight:800;overflow-wrap:break-word;hyphens:auto}
+.nd small{font-size:11px;font-weight:700;color:var(--mute)}
+.nd.done{background:#1d9e75;border-color:#1d9e75;color:#fff}.nd.done small{color:#ffffffd0}
+.nd.spelen{background:#ef9f27;border-color:#ef9f27;color:#2a1800}.nd.spelen small{color:#2a1800}
+.nd.next{border-color:var(--ink)}
+.nd.later,.nd.les{border-style:dashed;border-color:var(--mute);background:var(--bg);color:var(--mute)}
+.tbar{height:2px;background:var(--line);margin:0 12.5%}
+.tier{margin-top:16px}
+.tl{font-size:13px;font-weight:800;color:var(--mute);margin-bottom:6px}
+.tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.trunk{width:2px;height:16px;background:var(--line);margin:10px auto 0}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:4px 0 18px}
+.key span{display:flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border-radius:5px;border:2px solid var(--line);display:inline-block}
+.sw.done{background:#1d9e75;border-color:#1d9e75}.sw.spelen{background:#ef9f27;border-color:#ef9f27}.sw.next{border-color:var(--ink)}.sw.later{border-style:dashed;border-color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:6px;align-items:center}.steps li>.pitem{flex:1}
+.num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;border:3px solid var(--c,var(--ink));background:var(--card)}
+.num.spelen{background:#ef9f27;border-color:#ef9f27;color:#2a1800}.num.lijf{background:#1d9e75;border-color:#1d9e75;color:#fff}.num.les{border-style:dashed}
+.pitem.cur{box-shadow:inset 0 0 0 2px #ef9f27}
+.mv{display:none;flex-direction:column;gap:4px}.mv button{width:44px;height:28px;border:0;border-radius:8px;background:var(--soft);font-weight:800}
+.steps.edit .mv{display:flex}
+.skh{display:flex;justify-content:space-between;align-items:baseline;width:100%;border:0;background:none;font-weight:800;font-size:16px;padding:12px 2px 6px;text-align:start}
 </style>
 <section class="view" id="v-kaart">
-  <h2 style="font-size:28px">Je kaart</h2>
-  <p class="sub" style="margin:4px 0 10px">Lijnen, geen ladder. Tik een station om erheen te gaan. Een gloed betekent: dit ligt nu voor de hand.</p>
-  <div class="key"><span><i class="dot"></i>nieuw</span><span><i class="dot spelen"></i>aan het spelen</span><span><i class="dot lijf"></i>zit in mijn lijf</span><span><i class="dot les"></i>voor de les</span></div>
+  <div class="row sp"><h2 style="font-size:28px">Je boom</h2><button class="btn" data-act="newskill">+ Vaardigheid</button></div>
+  <p class="sub" style="margin:4px 0 10px">Onderaan de wortels, bovenaan de takken. Tik een vakje voor de stappen. Pak wat ernaast ligt, niets zit op slot.</p>
+  <div class="key"><span><i class="sw done"></i>zit in mijn lijf</span><span><i class="sw spelen"></i>speel ik nu</span><span><i class="sw next"></i>volgende stap</span><span><i class="sw later"></i>later of met les</span></div>
   <div id="map"></div>
 </section>
 
 <section class="view" id="v-oefenen">
-  <h2 style="font-size:28px">Oefeningen</h2>
-  <form id="qadd" class="card" style="margin-top:12px"><label class="f" for="qa" style="margin-top:0">Eigen oefening toevoegen</label>
+  <h2 style="font-size:28px">Stappen</h2>
+  <h3 class="h" style="margin-top:14px">Nu aan de beurt</h3>
+  <div id="nowlist"></div>
+  <form id="qadd" class="card" style="margin-top:18px"><label class="f" for="qa" style="margin-top:0">Eigen stap toevoegen</label>
    <input class="t" id="qa" placeholder="Wat wil je oefenen?" autocomplete="off">
-   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><select class="t" id="qal" style="flex:1" aria-label="Lijn op de kaart"></select><button class="btn pri">Voeg toe</button></div>
-   <p class="sub" style="margin:8px 0 0">Uitleg, makkelijker en moeilijker kun je later invullen door op de oefening te tikken.</p></form>
-  <div class="row" id="pfilter" style="margin:12px 0 4px"></div>
+   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><select class="t" id="qal" style="flex:1" aria-label="Bij welke vaardigheid"></select><button class="btn pri">Voeg toe</button></div>
+   <p class="sub" style="margin:8px 0 0">Uitleg, makkelijker en moeilijker vul je later in door op de stap te tikken.</p></form>
+  <h3 class="h">Alle stappen, op volgorde</h3>
+  <div class="row" id="pfilter" style="margin:4px 0 4px"></div>
   <div id="plist"></div>
 </section>
 
@@ -210,8 +230,8 @@ textarea.t{min-height:84px;resize:vertical}
 
 <nav class="tabs" id="tabs">
   <button data-tab="vandaag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Vandaag</button>
-  <button data-tab="kaart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17c4 0 4-10 9-10s5 10 9 10"/><circle cx="3.5" cy="17" r="1.5"/><circle cx="12" cy="7" r="1.5"/><circle cx="20.5" cy="17" r="1.5"/></svg>Kaart</button>
-  <button data-tab="oefenen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="3" width="13" height="17" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h9"/></svg>Oefenen</button>
+  <button data-tab="kaart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9M12 14l-5-4M12 11l5-4M7 10V5M17 7V3"/><path d="M5 22h14"/></svg>Boom</button>
+  <button data-tab="oefenen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="3" width="13" height="17" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h9"/></svg>Stappen</button>
   <button data-tab="videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Video's</button>
   <button data-tab="trainer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>Trainer</button>
   <button data-tab="terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Terugblik</button>
@@ -220,53 +240,100 @@ textarea.t{min-height:84px;resize:vertical}
 <script>
 {
 /* ---------- startinhoud ---------- */
-const LINES=[
- {id:'rollen',name:'Kilometers maken',c:'#5b7f1f'},
- {id:'laag',name:'Laag en naar voren',c:'#f2600c'},
- {id:'remmen',name:'Remmen en stoppen',c:'#d4283f'},
- {id:'board',name:'Board laten bewegen',c:'#2f62f0'},
- {id:'flow',name:'Flow en lijnen',c:'#00968a'},
- {id:'ripper',name:'Surf-Ripper',c:'#7646e8'},
- {id:'vallen',name:'Vallen',c:'#c98f00'},
- {id:'eigen',name:'Eigen oefeningen',c:'#55524c'}
+const PATHS=[
+ {id:'wortels',name:'Wortels',c:'#5b7f1f'},
+ {id:'flow',name:'Flow',c:'#c96a00'},
+ {id:'km',name:'Kilometers',c:'#2f62f0',board:'elk board'},
+ {id:'surf',name:'Surf',c:'#7646e8',board:'Surf-Ripper'},
+ {id:'free',name:'Freestyle',c:'#d4283f',board:'Dinghy'},
+ {id:'park',name:'Park',c:'#00968a',board:'Meow, met les'}
 ];
-const P=(id,line,title,text,easier,harder,o={})=>({id,line,title,text,easier,harder,status:'nieuw',...o});
+const K=(id,path,title,steps)=>({id,path,title,steps});
+const SEED_SKILLS=[
+ K('afzetten','wortels','Afzetten',['afzetten','voeten']),
+ K('balans','wortels','Balans',['balans','een-voet']),
+ K('remmen','wortels','Remmen',['voetrem','s-bochten']),
+ K('uitstappen','wortels','Uitstappen',['uitstappen']),
+ K('carven','wortels','Carven',['slalom','lijnen','carven']),
+ K('laag','wortels','Laag en naar voren',['houding','laag-rollend','zak-tik']),
+ K('overgangen','wortels','Overgangen',['overgang-klein','overgang-stoep','helling']),
+ K('vallen','wortels','Vallen',['uitzitten-stil','uitzitten-rol','knieslide']),
+ K('tictac','flow','Tic-tac',['tt-gras','tt-afstappen','tt-paal','tt-zwaai-paal','tt-los','tic-tac','tt-klinkers']),
+ K('kickturn','flow','Kick turn',['kt90-stil','kt90-rol','kt180']),
+ K('pumpen','flow','Pumpen',['golfjes','vaart-zonder','pumpen']),
+ K('fakie','flow','Fakie',['fakie-stil','fakie-bocht']),
+ K('eigen','flow','Eigen',[]),
+ K('afstand','km','Afstand skaten',['tocht']),
+ K('anderbeen','km','Ander been',['ander-been']),
+ K('routes','km','Nieuwe routes',['routes']),
+ K('snelremmen','km','Snel remmen',['voetrem-vaart']),
+ K('vaartvlak','surf','Vaart op vlak',['vv-houden','hoe-ver','vv-stil']),
+ K('cutback','surf','Cutback',['cutback']),
+ K('cbpomp','surf','Cutback + pomp',['golvend','cb-pomp']),
+ K('pumptrack','surf','Pumptrack',['pumptrack']),
+ K('pivot','free','180 pivot',['pivot']),
+ K('throwdown','free','Throw-down',['throwdown']),
+ K('walkdog','free','Walk the dog',['walkdog']),
+ K('ktramp','park','Kick turn ramp',['kt-ramp']),
+ K('dropin','park','Bank drop-in',['dropin']),
+ K('rtf','park','Rock to fakie',['rtf']),
+ K('manual','park','Manual',['manual'])
+];
+const SKILL_OF={};SEED_SKILLS.forEach(k=>k.steps.forEach(id=>SKILL_OF[id]=k.id));
+const P=(id,title,text,easier,harder,o={})=>({id,skill:SKILL_OF[id],title,text,easier,harder,status:'nieuw',...o});
 const SEED_PRACTICES=[
- P('houding','laag','Laag en naar voren','Knieën licht gebogen, alsof ze veren. Gewicht boven de voorste voet. Kijk vooruit, niet naar je voeten. Spanning trekt je lijf naar achteren, en juist dan schiet het board onder je uit. Voelt iets spannend? Zakken en naar voren.','Eerst stilstaand, op gras of tapijt.','Houd het vast terwijl je over klinkers rolt.',{links:['uitzitten-stil','zak-tik']}),
- P('laag-rollend','laag','Rollend laag worden','Maak je zo klein mogelijk op vlakke grond. Tik rollend met een hand de grond aan.','Alleen door je knieën zakken. Hand nog niet naar de grond.','Tik met je andere hand. Of twee keer achter elkaar.'),
- P('zak-tik','laag','Zak en tik','Net vóór een overgang tik je met een hand je voorste knie of schoen aan. Dan zit je vanzelf laag, met je gewicht naar voren.','Eerst op vlakke grond, bij een voeg in de stoep.','Tik later, vlak voor de overgang.'),
- P('overgang-klein','laag','Kleine overgangen','Een verlaagde stoeprand of een inrit. Steeds net vóór de overgang zakken, gewicht boven de voorste voet. Hoe hoog je gaat, bepaal je zelf.','Op wandeltempo.','Iets meer vaart.'),
- P('overgang-stoep','laag','Stoepje en glooiing','Een gewoon stoepje af, of een glooiing. Hetzelfde idee: laag, naar voren, kijk vooruit.','Stap eerst af en kijk hoe hoog het is.','Een glooiing met meer vaart, en er dan uit carven.'),
- P('helling','laag','Helling af','Hellingen af, en de overgang van helling naar vlak.','','',{lesson:true}),
- P('voetrem','remmen','Voetrem op een doel','Gewicht op het voorste been, die knie gebogen. Achterste voet plat over de grond laten slepen. Stop precies bij een lantaarnpaal of een voeg.','Wandeltempo, en een doel ver weg.','Meer vaart, en een doel dichterbij.'),
- P('uitstappen','remmen','Bewust uitstappen','Kies zelf wanneer je eraf stapt en uitrent. Dan ben je er klaar voor als er een takje ligt.','Heel langzaam rollen.','Uitstappen naar je andere kant. Of op een teken dat je vooraf kiest.'),
- P('s-bochten','remmen','Remmen met bochten','Grote S-bochten nemen vaart weg zonder te stoppen.','Op een brede, vlakke plek.','Op een flauwe helling.'),
- P('voetrem-vaart','remmen','Voetrem vanaf meer vaart','Dezelfde voetrem, maar vanaf fietstempo. Langer slepen. Rustig en laag blijven.','Eerst op halve vaart.','Stoppen binnen vijf tegels.',{next:true}),
- P('een-voet','board','Op één voet rijden','Rollend de achterste voet laten zweven, of ermee op het board tikken. Hoe lang houd je het vol?','Tikken in plaats van zweven.','Tel de tegels die je haalt.'),
- P('tic-tac','board','Tic-tac','Tail een beetje indrukken, zodat de voorwielen net loskomen. Neus een stukje naar links, neerzetten, dan naar rechts. Zo kom je vooruit zonder af te zetten. De zwaai komt uit schouders en romp. Op de Dinghy gaat het stroever door de zachte wielen, maar op klinkers juist beter.','Stilstaand. Alleen de neus optillen en neerzetten.','Hoeveel meter haal je zonder afzetten? Probeer klinkers.',{links:['kt90-stil']}),
- P('kt90-stil','board','Kick turn 90° stilstaand','Achterste voet op de tail, voorste voet net achter de voorste boutjes. Tail naar beneden, voorwielen los. Draai eerst je schouders, heupen en board volgen vanzelf. Voorwielen neer in de nieuwe richting.','Een hand op een muur of hek.','Naar de hielenkant én naar de tenenkant.'),
- P('kt90-rol','board','Kick turn 90° rollend','Hetzelfde, maar rollend op wandeltempo.','Bijna stilstaand rollen.','Om een paaltje heen met één kick turn.'),
- P('kt180','board','Kick turn 180°','Een halve draai. Probeer beide kanten: tenenkant en hielenkant voelen heel anders.','Twee kick turns van 90° achter elkaar.','Rollend, en daarna gewoon doorrijden.'),
- P('kt-ramp','board','Kick turn op een ramp','Bovenaan een ramp omkeren. De basis voor het skatepark.','','',{lesson:true,boards:['meow']}),
- P('manual','board','Manual','Rijden op de achterwielen. Je leunt naar achteren, dus het board kan onder je uit schieten.','','',{lesson:true}),
- P('slalom','flow','Slalom','Om putdeksels, paaltjes en boomspiegels heen.','Ver uit elkaar.','Dichter op elkaar, of met meer vaart.'),
- P('lijnen','flow','Lijnen volgen','Volg een voeg, een rand of een patroon in de tegels.','Een rechte lijn.','Een lijn met bochten. Of op één voet.'),
- P('carven','flow','Carven','De schouders draaien eerst, het board volgt. Zak in de bocht wat door je knieën en kom er weer uit omhoog. Op een lichte glooiing voel je dat je er vaart van krijgt.','Grote, rustige bochten.','Kleinere bochten, sneller achter elkaar.',{links:['vaart-zonder','pumpen']}),
- P('pumpen','flow','Pumpen op een glooiing','Vaart maken door te zakken en omhoog te komen op de golving van de grond. Carven is de opstap.','Eén glooiing.','Twee glooiingen achter elkaar zonder afzetten.',{next:true}),
- P('pumptrack','flow','Pumptrack','Een rondje pumptrack, zo veel mogelijk zonder afzetten.','Alleen het rechte stuk met de bulten.','Een heel rondje zonder afzetten.',{next:true}),
- P('vaart-zonder','ripper','Vaart maken zonder afzetten','Zakken in de bocht, omhoog komen eruit. Het ritme geeft de vaart, niet de kracht.','Eén keer afzetten om te beginnen.','Op een heel licht oplopend stuk.',{boards:['ripper']}),
- P('golfjes','ripper','Klein beginnen','Kleine golfjes vanuit de schouders, dan steeds groter. Wanneer gaat het board sneller in plaats van alleen heen en weer?','Stilstaand de beweging voelen.','Zo klein mogelijk, en toch vaart houden.',{boards:['ripper']}),
- P('hoe-ver','ripper','Hoe ver kom ik?','Eén keer afzetten, dan alleen pompen. Van lantaarnpaal naar lantaarnpaal, en elke keer een paal verder.','Halverwege mag je nog een keer afzetten.','Eén paal verder dan vorige keer.',{boards:['ripper']}),
- P('golvend','ripper','Golvend onderweg','Flowen tijdens het rijden, als een surfer op een golf.','Op een rustig fietspad.','Een hele straat in één ritme.',{boards:['ripper']}),
- P('cutback','ripper','Cutback','Een grote bocht terug naar waar je vandaan kwam, als op een golf. Schouders leiden. Kijk waar je heen wilt.','Een halve cutback: een bocht van 90°.','Cutback, en meteen weer pompen.',{next:true,boards:['ripper']}),
- P('uitzitten-stil','vallen','Uitzitten stilstaand','Zakken, op de billen landen, doorrollen over de rug, kin ingetrokken. Je ushiro ukemi, maar dan met doorglijden in de rijrichting. Altijd met beschermers.','Op gras of een mat.','Vanaf staan op het board, stilstaand.'),
- P('uitzitten-rol','vallen','Uitzitten op wandeltempo','Hetzelfde, vanaf een rollend board. Vanuit een lage houding val je 40 cm, geen hele lichaamslengte.','Bijna stilstaand rollen.','Iets meer vaart, met beschermers.'),
- P('knieslide','vallen','Knieslide','Wegglijden op je kniebeschermers.','','',{lesson:true}),
- P('tocht','rollen','Afstand skaten','Gewoon rollen en kilometers maken. Onderweg oefen je vanzelf afzetten, balans en ritme. Log je route en hoe lang je onderweg was.','Een kort rondje. Stukjes lopen mag.','Langer onderweg, of een nieuwe route met andere ondergrond.'),
- P('afzetten','rollen','Rustig afzetten','Lange, rustige pushes. Zet je voet dicht naast het board, duw naar achteren, en zet hem terug op het board. Daarna even uitrollen.','Eén keer afzetten en helemaal uitrollen.','Zo min mogelijk pushes van lantaarnpaal tot lantaarnpaal.'),
- P('balans','rollen','Balans onderweg','Rollend je knieën laten veren en ver vooruit kijken. Verschuif je voeten een klein stukje en voel waar het board stabiel is.','Stilstaand op het board, op gras. Gewicht van voet naar voet.','Over klinkers en drempeltjes, zonder je armen te gebruiken.'),
- P('voeten','rollen','Voeten ontspannen','Gewicht over de hele voet, tenen los. Je scheenspier werkt hard als je tenen omhoog houdt voor balans. Check het af en toe onderweg.','Even stilstaan en je voeten voelen.','Tijdens een bocht ontspannen blijven.'),
- P('ander-been','rollen','Afzetten met het andere been','Verdeelt de belasting. En het is weer even onhandig, dus een nieuwe uitdaging.','Een paar keer per straat.','Een hele straat lang.')
+ P('afzetten','Rustig afzetten','Lange, rustige pushes. Zet je voet dicht naast het board, duw naar achteren, en zet hem terug op het board. Daarna even uitrollen.','Eén keer afzetten en helemaal uitrollen.','Zo min mogelijk pushes van lantaarnpaal tot lantaarnpaal.'),
+ P('voeten','Voeten ontspannen','Gewicht over de hele voet, tenen los. Je scheenspier werkt hard als je tenen omhoog houdt voor balans. Check het af en toe onderweg.','Even stilstaan en je voeten voelen.','Tijdens een bocht ontspannen blijven.'),
+ P('balans','Balans onderweg','Rollend je knieën laten veren en ver vooruit kijken. Verschuif je voeten een klein stukje en voel waar het board stabiel is.','Stilstaand op het board, op gras. Gewicht van voet naar voet.','Over klinkers en drempeltjes, zonder je armen te gebruiken.'),
+ P('een-voet','Op één voet rijden','Rollend de achterste voet laten zweven, of ermee op het board tikken. Hoe lang houd je het vol?','Tikken in plaats van zweven.','Tel de tegels die je haalt.'),
+ P('voetrem','Voetrem op een doel','Gewicht op het voorste been, die knie gebogen. Achterste voet plat over de grond laten slepen. Stop precies bij een lantaarnpaal of een voeg.','Wandeltempo, en een doel ver weg.','Meer vaart, en een doel dichterbij.'),
+ P('s-bochten','Remmen met bochten','Grote S-bochten nemen vaart weg zonder te stoppen.','Op een brede, vlakke plek.','Op een flauwe helling.'),
+ P('uitstappen','Bewust uitstappen','Kies zelf wanneer je eraf stapt en uitrent. Dan ben je er klaar voor als er een takje ligt.','Heel langzaam rollen.','Uitstappen naar je andere kant. Of op een teken dat je vooraf kiest.'),
+ P('slalom','Slalom','Om putdeksels, paaltjes en boomspiegels heen.','Ver uit elkaar.','Dichter op elkaar, of met meer vaart.'),
+ P('lijnen','Lijnen volgen','Volg een voeg, een rand of een patroon in de tegels.','Een rechte lijn.','Een lijn met bochten. Of op één voet.'),
+ P('carven','Carven','De schouders draaien eerst, het board volgt. Zak in de bocht wat door je knieën en kom er weer uit omhoog. Op een lichte glooiing voel je dat je er vaart van krijgt.','Grote, rustige bochten.','Kleinere bochten, sneller achter elkaar.',{links:['vaart-zonder','pumpen']}),
+ P('houding','Laag en naar voren','Knieën licht gebogen, alsof ze veren. Gewicht boven de voorste voet. Kijk vooruit, niet naar je voeten. Spanning trekt je lijf naar achteren, en juist dan schiet het board onder je uit. Voelt iets spannend? Zakken en naar voren.','Eerst stilstaand, op gras of tapijt.','Houd het vast terwijl je over klinkers rolt.',{links:['uitzitten-stil','zak-tik']}),
+ P('laag-rollend','Rollend laag worden','Maak je zo klein mogelijk op vlakke grond. Tik rollend met een hand de grond aan.','Alleen door je knieën zakken. Hand nog niet naar de grond.','Tik met je andere hand. Of twee keer achter elkaar.'),
+ P('zak-tik','Zak en tik','Net vóór een overgang tik je met een hand je voorste knie of schoen aan. Dan zit je vanzelf laag, met je gewicht naar voren.','Eerst op vlakke grond, bij een voeg in de stoep.','Tik later, vlak voor de overgang.'),
+ P('overgang-klein','Kleine overgangen','Een verlaagde stoeprand of een inrit. Steeds net vóór de overgang zakken, gewicht boven de voorste voet. Hoe hoog je gaat, bepaal je zelf.','Op wandeltempo.','Iets meer vaart.'),
+ P('overgang-stoep','Stoepje en glooiing','Een gewoon stoepje af, of een glooiing. Hetzelfde idee: laag, naar voren, kijk vooruit.','Stap eerst af en kijk hoe hoog het is.','Een glooiing met meer vaart, en er dan uit carven.'),
+ P('helling','Helling af','Hellingen af, en de overgang van helling naar vlak.','','',{lesson:true}),
+ P('uitzitten-stil','Uitzitten stilstaand','Zakken, op de billen landen, doorrollen over de rug, kin ingetrokken. Je ushiro ukemi, maar dan met doorglijden in de rijrichting. Altijd met beschermers.','Op gras of een mat.','Vanaf staan op het board, stilstaand.'),
+ P('uitzitten-rol','Uitzitten op wandeltempo','Hetzelfde, vanaf een rollend board. Vanuit een lage houding val je 40 cm, geen hele lichaamslengte.','Bijna stilstaand rollen.','Iets meer vaart, met beschermers.'),
+ P('knieslide','Knieslide','Wegglijden op je kniebeschermers.','','',{lesson:true}),
+ P('tt-gras','Tic-tac op gras: neus optillen','Board op gras of een kleed, dan kan het niet wegrollen. Tenen van je achterste voet op het puntje van de tail, voorste voet net achter de voorste boutjes. Druk met je voet de tail omlaag, niet met je lijf. Bovenlijf rechtop, heupen boven het board, gewicht licht naar voren.','Eerst alleen op het board staan en je gewicht voelen.','Neus omhoog, twee tellen vasthouden, rustig neerzetten.'),
+ P('tt-afstappen','Tic-tac: afstappen oefenen','Neus omhoog, en dan expres afstappen met je voorste voet naar voren of opzij. Doe het een paar keer, dan weet je lijf wat het moet doen als het wankel voelt.','Op gras.','Afstappen naar je andere kant.'),
+ P('tt-paal','Tic-tac met paal: optillen','Op gladde grond, met een hand aan een paal of hek. Alleen de neus optillen en neerzetten. Heupen blijven boven het board, gewicht licht naar voren.','Twee handen aan de paal.','De paal steeds losser vasthouden.'),
+ P('tt-zwaai-paal','Tic-tac met paal: zwaaien','Neus op, een klein stukje naar links, neerzetten, dan naar rechts. 10 à 15 graden is genoeg. De zwaai komt uit je schouders.','Alleen naar één kant zwaaien.','Alleen je vingertoppen aan de paal.'),
+ P('tt-los','Tic-tac stilstaand, zonder paal','Hetzelfde ritme, maar los. Kleine zwaai, rustig tempo.','Paal binnen handbereik, voor de zekerheid.','Tien tic-tacs achter elkaar.'),
+ P('tic-tac','Tic-tac rollend','Rollend op wandeltempo: neus links, neerzetten, neus rechts. Zo kom je vooruit zonder af te zetten. De zwaai komt uit schouders en romp. Op de Dinghy gaat het stroever door de zachte wielen, maar op klinkers juist beter.','Eén afzet, dan een paar tic-tacs.','Hoeveel meter haal je zonder afzetten?'),
+ P('tt-klinkers','Tic-tac op klinkers','Op klinkers houden de grote wielen van de Dinghy hun vaart. Hoe ver kom je?','Een kort stukje.','Een hele straat.'),
+ P('kt90-stil','Kick turn 90° stilstaand','Achterste voet op de tail, voorste voet net achter de voorste boutjes. Tail naar beneden, voorwielen los. Draai eerst je schouders, heupen en board volgen vanzelf. Voorwielen neer in de nieuwe richting.','Een hand op een muur of hek.','Naar de hielenkant én naar de tenenkant.'),
+ P('kt90-rol','Kick turn 90° rollend','Hetzelfde, maar rollend op wandeltempo.','Bijna stilstaand rollen.','Om een paaltje heen met één kick turn.'),
+ P('kt180','Kick turn 180°','Een halve draai. Probeer beide kanten: tenenkant en hielenkant voelen heel anders.','Twee kick turns van 90° achter elkaar.','Rollend, en daarna gewoon doorrijden.'),
+ P('golfjes','Klein beginnen','Kleine golfjes vanuit de schouders, dan steeds groter. Wanneer gaat het board sneller in plaats van alleen heen en weer?','Stilstaand de beweging voelen.','Zo klein mogelijk, en toch vaart houden.',{boards:['ripper']}),
+ P('vaart-zonder','Vaart maken zonder afzetten','Zak ín de bocht en druk het board de grond in. Kom pas omhoog als het board van richting wisselt. Het ritme geeft de vaart, niet de kracht.','Eén keer afzetten om te beginnen.','Kleinere S-jes, sneller ritme.',{boards:['ripper']}),
+ P('pumpen','Pumpen op een glooiing','Vaart maken door te zakken en omhoog te komen op de golving van de grond. Carven is de opstap.','Eén glooiing.','Twee glooiingen achter elkaar zonder afzetten.'),
+ P('fakie-stil','Fakie: achteruit laten rollen','Sta in je gewone stand en laat het board achteruit rollen, met een klein duwtje of op een heel flauwe helling. Kijk over je achterste schouder. Laag en rustig.','Met een hand aan een hek.','Een paar meter, zonder wiebelen.'),
+ P('fakie-bocht','Fakie: flauwe bocht','Achteruit rollend een flauwe bocht maken. Schouders sturen, net als vooruit.','Heel langzaam.','Een bocht naar beide kanten.'),
+ P('tocht','Afstand skaten','Gewoon rollen en kilometers maken. Onderweg oefen je vanzelf afzetten, balans en ritme. Log je route en hoe lang je onderweg was.','Een kort rondje. Stukjes lopen mag.','Langer onderweg, of een nieuwe route met andere ondergrond.'),
+ P('ander-been','Afzetten met het andere been','Verdeelt de belasting. En het is weer even onhandig, dus een nieuwe uitdaging.','Een paar keer per straat.','Een hele straat lang.'),
+ P('routes','Nieuwe route verkennen','Een route die je nog niet kent. Andere straten, andere ondergrond, andere lijnen om te volgen.','Een klein stukje van je vaste route af.','Een route met klinkers, asfalt én een glooiing.'),
+ P('voetrem-vaart','Voetrem vanaf meer vaart','Dezelfde voetrem, maar vanaf fietstempo. Langer slepen. Rustig en laag blijven.','Eerst op halve vaart.','Stoppen binnen vijf tegels.'),
+ P('vv-houden','Vaart houden na één afzet','Eén keer afzetten, dan alleen pompen. Lukt het om je vaart te houden op vlak terrein? Dan zit je timing goed.','Op een heel flauw aflopend stuk.','Op glad, vlak asfalt zonder wind.',{boards:['ripper']}),
+ P('hoe-ver','Hoe ver kom ik?','Eén keer afzetten, dan alleen pompen. Van lantaarnpaal naar lantaarnpaal, en elke keer een paal verder. Vergelijk met gewoon uitrollen: kom je verder, dan maak je vaart.','Halverwege mag je nog een keer afzetten.','Eén paal verder dan vorige keer.',{boards:['ripper']}),
+ P('vv-stil','Op gang komen uit stilstand','Begin bijna stil en kom alleen met pompen op gang. Lukt dit, dan weet je zeker dat je vaart maakt. Achterste been duwt de tail door de bocht: dat is de motor.','Begin met een heel klein duwtje.','Na tien meter sneller dan je begon.',{boards:['ripper']}),
+ P('cutback','Cutback','Een grote bocht terug naar waar je vandaan kwam, als op een golf. Schouders leiden. Kijk waar je heen wilt.','Een halve cutback: een bocht van 90°.','Cutback, en meteen weer pompen.',{boards:['ripper']}),
+ P('golvend','Golvend onderweg','Flowen tijdens het rijden, als een surfer op een golf.','Op een rustig fietspad.','Een hele straat in één ritme.',{boards:['ripper']}),
+ P('cb-pomp','Cutback + pomp','Cutback, en meteen weer pompen om je vaart terug te winnen.','Na de cutback één keer afzetten.','Drie cutbacks achter elkaar zonder afzetten.',{boards:['ripper']}),
+ P('pumptrack','Pumptrack','Een rondje pumptrack, zo veel mogelijk zonder afzetten.','Alleen het rechte stuk met de bulten.','Een heel rondje zonder afzetten.'),
+ P('pivot','180 pivot','Een halve draai op je achterwielen, als freestyle-trick. Je kick turn 180° is de opstap.','Stilstaand, met een hand aan een hek.','Rollend, en meteen doorrijden.'),
+ P('throwdown','Throw-down','Board in je hand, op de grond zetten of gooien terwijl je loopt, en er meteen op stappen en doorrollen.','Board neerzetten in plaats van gooien.','In één vloeiende beweging.'),
+ P('walkdog','Walk the dog','Rollend met kleine stapjes over het board lopen en het board onder je laten draaien. Een freestyle-klassieker.','Stilstaand de voetstappen oefenen.','Twee keer achter elkaar.'),
+ P('kt-ramp','Kick turn op een ramp','Bovenaan een ramp omkeren. De basis voor het skatepark.','','',{lesson:true,boards:['meow']}),
+ P('dropin','Bank drop-in','Vanaf een schuine rand (bank) naar beneden rijden. Laag en naar voren is hier alles.','','',{lesson:true,boards:['meow']}),
+ P('rtf','Rock to fakie','Op een ramp de voorwielen over de rand zetten en achteruit terugrollen.','','',{lesson:true,boards:['meow']}),
+ P('manual','Manual','Rijden op de achterwielen. Je leunt naar achteren, dus het board kan onder je uit schieten. Met een docent erbij.','','',{lesson:true})
 ];
 const SEED_BOARDS=[
  {id:'meow',name:'Meow',desc:'Skatepark, kleine harde wielen'},
@@ -284,16 +351,25 @@ const KEY='skateboek-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let S;
-function fresh(){return{v:1,boards:structuredClone(SEED_BOARDS),practices:structuredClone(SEED_PRACTICES),sessions:[],videos:[],statusLog:[],playlist:'PLVDyLFu6vUbo',plCache:[]}}
+function fresh(){return{v:2,skills:structuredClone(SEED_SKILLS),boards:structuredClone(SEED_BOARDS),practices:structuredClone(SEED_PRACTICES),sessions:[],videos:[],statusLog:[],playlist:'PLVDyLFu6vUbo',plCache:[]}}
 function load(){
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!S.practices)S=fresh();
   for(const k of ['sessions','videos','statusLog','plCache'])S[k]=S[k]||[];
   S.trainer=S.trainer||{lastAsked:null,project:'',advice:[]};
-  const rb=S.boards.find(b=>b.id==='ripper');if(rb&&rb.name==='Ripper'){rb.name='Surf-Ripper';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-  const ot=S.practices.find(p=>p.id==='tocht');if(ot&&ot.title==='Lange tocht'){const n=SEED_PRACTICES.find(p=>p.id==='tocht');Object.assign(ot,{title:n.title,text:n.text,easier:n.easier,harder:n.harder})}
+  const rb=S.boards.find(b=>b.id==='ripper');if(rb&&rb.name==='Ripper')rb.name='Surf-Ripper';
+  const ren=(id,old)=>{const o=S.practices.find(p=>p.id===id);const n=SEED_PRACTICES.find(p=>p.id===id);if(o&&n&&o.title===old)Object.assign(o,{title:n.title,text:n.text,easier:n.easier,harder:n.harder})};
+  ren('tocht','Lange tocht');ren('tic-tac','Tic-tac');
   const have=new Set(S.practices.map(p=>p.id));
   SEED_PRACTICES.forEach(p=>{if(!have.has(p.id))S.practices.push(structuredClone(p))});
+  if(!S.skills)S.skills=[];
+  const hs=new Set(S.skills.map(k=>k.id));
+  SEED_SKILLS.forEach(k=>{if(!hs.has(k.id))S.skills.push(structuredClone(k))});
+  const byId=Object.fromEntries(S.skills.map(k=>[k.id,k]));
+  S.practices.forEach(p=>{if(!p.skill||!byId[p.skill])p.skill=SKILL_OF[p.id]||'eigen';delete p.line});
+  S.skills.forEach(k=>{k.steps=(k.steps||[]).filter(id=>S.practices.some(p=>p.id===id&&p.skill===k.id))});
+  S.practices.forEach(p=>{const k=byId[p.skill];if(k&&!k.steps.includes(p.id))k.steps.push(p.id)});
+  S.v=2;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Opslaan lukte niet')}}
 load();
@@ -305,10 +381,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fdate=(s,o={day:'numeric',month:'short'})=>pd(s).toLocaleDateString('nl-NL',o);
 const daysAgo=s=>Math.round((pd(today())-pd(s))/864e5);
-const lineOf=id=>LINES.find(l=>l.id===id)||LINES[0];
 const pr=id=>S.practices.find(p=>p.id===id);
-const SEEDIDX=Object.fromEntries(SEED_PRACTICES.map((p,i)=>[p.id,i]));
-const inLine=lid=>S.practices.filter(p=>p.line===lid).sort((a,b)=>(SEEDIDX[a.id]??1e4)-(SEEDIDX[b.id]??1e4));
+const sk=id=>S.skills.find(k=>k.id===id);
+const skOf=p=>p&&(sk(p.skill)||sk('eigen'));
+const pathOf=k=>PATHS.find(x=>x.id===(k&&k.path))||PATHS[0];
+const stepsOf=k=>k?k.steps.map(pr).filter(Boolean):[];
+function skState(k){const ps=stepsOf(k),core=ps.filter(p=>!p.lesson);if(ps.length&&!core.length)return'les';if(core.length&&core.every(p=>p.status==='lijf'))return'done';if(ps.some(p=>p.status!=='nieuw'))return'spelen';return'nieuw'}
+function curStep(k){const core=stepsOf(k).filter(p=>!p.lesson);return core.find(p=>p.status==='spelen')||core.find(p=>p.status!=='lijf')||null}
+const colOf=p=>{const k=skOf(p),pa=pathOf(k);return{c:pa.c,name:pa.name+(k?' · '+k.title:'')}};
+const base=p=>{const k=skOf(p);return k?PATHS.findIndex(x=>x.id===k.path)*1e6+S.skills.indexOf(k)*1e3+k.steps.indexOf(p.id):9e9};
+const stepLabel=(k,p)=>{const ps=stepsOf(k);return k.title+' · stap '+(ps.indexOf(p)+1)+' van '+ps.length};
+const skillOptions=sel=>PATHS.map(pa=>{const ks=S.skills.filter(k=>k.path===pa.id);return ks.length?`<optgroup label="${esc(pa.name)}">${ks.map(k=>`<option value="${esc(k.id)}"${k.id===sel?' selected':''}>${esc(k.title)}</option>`).join('')}</optgroup>`:''}).join('');
 const DMINS=[10,15,20,30,45,60,90];
 const routes=()=>{const m=new Map();[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{const d=s.distance;if(d&&d.route){const k=d.route+'|'+(d.minutes||'');if(!m.has(k))m.set(k,d)}});return[...m.values()].slice(0,6)};
 const fkm=k=>String(Math.round(k*10)/10).replace('.',',');
@@ -366,7 +449,7 @@ function refresh(){({vandaag:rToday,kaart:rMap,oefenen:rPractices,videos:rVList,
 /* ---------- vandaag ---------- */
 let drawBoard='';
 function rToday(){
-  const playing=S.practices.filter(p=>p.status==='spelen');
+  const playing=S.skills.filter(k=>skState(k)==='spelen');
   const surprises=S.sessions.filter(s=>s.surprise);
   const q=surprises.length?surprises[Math.floor(Math.random()*surprises.length)]:null;
   const last=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];
@@ -374,13 +457,16 @@ function rToday(){
   if(q)h+=`<div class="card" style="margin-top:14px"><div class="sub" style="margin-bottom:6px">Uit je logboek, ${esc(fdate(q.date,{day:'numeric',month:'long'}))}</div><div class="quote">${esc(q.surprise)}</div></div>`;
   else h+=`<div class="card" style="margin-top:14px"><div class="quote">Na je eerste sessie komen hier je eigen woorden terug.</div></div>`;
   h+=`<h3 class="h">Waar je nu mee speelt</h3>`;
-  h+=playing.length?`<div class="plist">${playing.map(p=>pItem(p)).join('')}</div>`:`<p class="empty">Nog niets. Zet een oefening op "aan het spelen" en hij staat hier.</p>`;
+  const items=playing.map(k=>{const c=curStep(k);return c?pItem(c,stepLabel(k,c)):''}).join('');
+  h+=items?`<div class="plist">${items}</div>`:`<p class="empty">Nog niets. Zet een stap op "aan het spelen", dan staat hij hier.</p>`;
   h+=`<h3 class="h">Trek een kaart</h3><div class="card"><p class="sub" style="margin:0 0 10px">Voor als je een duwtje wilt. Kies een board, of niet.</p><div class="row" id="drawb">${chips([['','Maakt niet uit'],...S.boards.map(b=>[b.id,b.name])],[drawBoard],'db')}</div><button class="btn pri" style="margin-top:14px;width:100%" data-act="draw">Trek een kaart</button></div>`;
   if(last)h+=`<h3 class="h">Laatste sessie</h3>${sessItem(last)}`;
   $('#today-body').innerHTML=h;
 }
-function pItem(p,inLine){const l=lineOf(p.line);const n=(stats()[p.id]||{}).n||0;const sub=inLine?[p.lesson?'voor de les':p.next?'volgende stap':ST[p.status],n?n+'× gespeeld':''].filter(Boolean).join(' · '):l.name+(n?` · ${n}× gespeeld`:'');
-  return `<button class="pitem" data-act="practice" data-id="${esc(p.id)}"><i class="dot ${p.status}${p.lesson?' les':''}" style="--c:${l.c}"></i><span><b>${esc(p.title)}</b><span class="sub">${esc(sub)}</span></span></button>`}
+function pItem(p,sub){const c=colOf(p);const n=(stats()[p.id]||{}).n||0;const k=skOf(p);
+  if(sub===undefined)sub=(k?k.title:'')+(n?` · ${n}× gespeeld`:'');
+  else if(sub===true){const ps=stepsOf(k);sub=['Stap '+(ps.indexOf(p)+1),p.lesson?'voor de les':ST[p.status],n?n+'× gespeeld':''].filter(Boolean).join(' · ')}
+  return `<button class="pitem" data-act="practice" data-id="${esc(p.id)}"><i class="dot ${p.status}${p.lesson?' les':''}" style="--c:${c.c}"></i><span><b>${esc(p.title)}</b><span class="sub">${esc(sub)}</span></span></button>`}
 function draw(){
   const st=stats();
   const pool=S.practices.filter(p=>!p.lesson&&(!drawBoard||!p.boards||p.boards.includes(drawBoard)));
@@ -388,17 +474,17 @@ function draw(){
   const w=pool.map(p=>{const r=st[p.id];let x=r?Math.min(daysAgo(r.last),40)+2:30;if(p.status==='spelen')x+=12;if(p.status==='lijf')x*=.5;return x});
   let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(r>w[i]){r-=w[i];i++}
   const p=pool[Math.min(i,pool.length-1)];
-  openSheet('Je kaart',pCard(p)+`<div class="row"><button class="btn pri" data-act="draw">Nog een kaart</button><button class="btn" data-act="practice" data-id="${esc(p.id)}">Open oefening</button></div>`);
+  openSheet('Je kaart',pCard(p)+`<div class="row"><button class="btn pri" data-act="draw">Nog een kaart</button><button class="btn" data-act="practice" data-id="${esc(p.id)}">Open stap</button></div>`);
 }
-function pCard(p){const l=lineOf(p.line);
+function pCard(p){const l=colOf(p);
   return `<div class="pcard" style="--c:${l.c}"><div class="band"><small>${esc(l.name)}</small><h3>${esc(p.title)}</h3></div><div class="in">${p.text?`<p>${esc(p.text)}</p>`:''}${p.lesson?`<p><span class="tag les">voor de les</span></p>`:''}${(p.easier||p.harder)?`<div class="dial"><div><b>Makkelijker</b>${esc(p.easier||'–')}</div><div><b>Moeilijker</b>${esc(p.harder||'–')}</div></div>`:''}</div></div>`}
 
 /* ---------- sessie loggen ---------- */
 function logForm(s){
   const isNew=!s;s=s||{date:today(),boards:[],where:'',practices:[],surprise:'',body:[],bodyNote:'',minutes:null};
   const st=stats();
-  const base=p=>LINES.findIndex(l=>l.id===p.line)*1e5+(SEEDIDX[p.id]??1e4);
-  const order=[...S.practices].sort((a,b)=>(b.status==='spelen')-(a.status==='spelen')||((st[b.id]||{}).last||'').localeCompare((st[a.id]||{}).last||'')||base(a)-base(b));
+  const curIds=new Set(S.skills.filter(k=>skState(k)==='spelen').map(curStep).filter(Boolean).map(p=>p.id));
+  const order=[...S.practices].sort((a,b)=>curIds.has(b.id)-curIds.has(a.id)||(b.status==='spelen')-(a.status==='spelen')||((st[b.id]||{}).last||'').localeCompare((st[a.id]||{}).last||'')||base(a)-base(b));
   const h=`<form id="logf">
   <label class="f">Board</label><div class="row">${chips(S.boards.map(b=>[b.id,b.name]),s.boards,'b')}</div>
   <label class="f" for="lw">Waar</label><input class="t" id="lw" value="${esc(s.where)}" placeholder="Waar was je, en hoe was het daar?" autocomplete="off">
@@ -442,60 +528,93 @@ function logForm(s){
   });
 }
 function afterLog(rec){
-  openSheet('Mooi, bewaard',`<p class="sub" style="margin:0 0 14px">Wil je bij een van deze oefeningen iets bijstellen? Hoeft niet.</p>`+rec.practices.map(id=>{const p=pr(id);if(!p)return'';const l=lineOf(p.line);
+  openSheet('Mooi, bewaard',`<p class="sub" style="margin:0 0 14px">Wil je bij een van deze oefeningen iets bijstellen? Hoeft niet.</p>`+rec.practices.map(id=>{const p=pr(id);if(!p)return'';const l=colOf(p);
     return `<div class="card"><b>${esc(p.title)}</b><div class="seg" style="--c:${l.c};margin-top:10px">${Object.entries(ST).map(([k,v])=>`<button data-act="setst" data-id="${esc(p.id)}" data-st="${k}" aria-pressed="${p.status===k}">${v}</button>`).join('')}</div></div>`}).join('')+`<button class="btn pri" style="width:100%;margin-top:6px" data-act="close">Klaar</button>`);
 }
 function setStatus(id,st,btn){const p=pr(id);if(!p||p.status===st)return;p.status=st;S.statusLog.push({pid:id,status:st,date:today()});save();
   if(btn)btn.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn));refresh()}
 
-/* ---------- kaart ---------- */
+/* ---------- boom ---------- */
+function nodeHTML(k,cls){const ps=stepsOf(k),done=ps.filter(p=>p.status==='lijf').length;
+  return `<button class="nd ${cls}" data-act="skill" data-id="${esc(k.id)}"><b>${esc(k.title)}</b><small>${cls==='les'?'met les':ps.length?done+' van '+ps.length:'nog leeg'}</small></button>`}
 function rMap(){
-  $('#map').innerHTML=LINES.map(l=>{const ps=inLine(l.id);if(!ps.length)return'';
-    let seen=false,hinted=false;
-    const st=ps.map(p=>{let hint=false;if(p.status!=='nieuw')seen=true;else if(seen&&!hinted&&!p.lesson){hint=true;hinted=true}
-      return `<button class="st${p.next?' nx':''}${hint?' hint':''}" data-act="practice" data-id="${esc(p.id)}"><i class="dot ${p.status}${p.lesson?' les':''}"></i><span>${esc(p.title)}${p.lesson?'<small>les</small>':p.next?'<small>volgende stap</small>':''}</span></button>`}).join('');
-    return `<div class="line" style="--c:${l.c}"><h3><i></i>${esc(l.name)}</h3><div class="track">${st}</div></div>`}).join('');
+  const inPath=id=>S.skills.filter(k=>k.path===id&&(k.id!=='eigen'||k.steps.length));
+  const cols=PATHS.slice(2).map(pa=>{let claimed=false;
+    const items=inPath(pa.id).map(k=>{const s=skState(k);let c=s;if(s==='nieuw'){c=claimed?'later':'next';claimed=true}else if(s==='spelen')claimed=true;return nodeHTML(k,c)});
+    return `<div class="pcol" style="--c:${pa.c}"><div class="ph">${esc(pa.name)}${pa.board?`<small>${esc(pa.board)}</small>`:''}</div><div class="pk">${items.reverse().join('')}</div></div>`}).join('');
+  const tier=id=>{const pa=PATHS.find(x=>x.id===id);return `<div class="tier"><div class="tl" style="color:${pa.c}">${esc(pa.name)}</div><div class="tg">${inPath(id).map(k=>{const s=skState(k);return nodeHTML(k,s==='nieuw'?'next':s)}).join('')}</div></div>`};
+  $('#map').innerHTML=`<div class="paths">${cols}</div><div class="tbar"></div>${tier('flow')}<div class="trunk"></div>${tier('wortels')}`;
+}
+function skillSheet(id,editMode){
+  const k=sk(id);if(!k)return;const pa=pathOf(k);const ps=stepsOf(k);const cur=skState(k)==='done'?null:curStep(k);
+  const lijf=ps.filter(p=>p.status==='lijf').length;
+  const h=`<p class="sub" style="margin:0 0 14px">${esc(pa.name)}${pa.board?' · '+esc(pa.board):''} · ${lijf} van ${ps.length} stappen zitten in je lijf</p>
+   ${ps.length?`<ol class="steps${editMode?' edit':''}" style="--c:${pa.c}">${ps.map((p,i)=>`<li><button class="pitem${p===cur?' cur':''}" data-act="practice" data-id="${esc(p.id)}"><i class="num ${p.status}${p.lesson?' les':''}">${i+1}</i><span><b>${esc(p.title)}</b><span class="sub">${p===cur?'Nu aan de beurt · ':''}${p.lesson?'voor de les':ST[p.status]}</span></span></button><span class="mv"><button data-act="mvup" data-id="${esc(p.id)}" aria-label="Omhoog">↑</button><button data-act="mvdn" data-id="${esc(p.id)}" aria-label="Omlaag">↓</button></span></li>`).join('')}</ol>`:'<p class="empty">Nog geen stappen. Voeg er hieronder een toe.</p>'}
+   <div class="row" style="margin-top:14px;flex-wrap:nowrap"><input class="t" id="snew" placeholder="Eigen stap toevoegen" autocomplete="off" style="flex:1"><button class="btn" data-act="addstep" data-id="${esc(k.id)}">Voeg toe</button></div>
+   <div class="row" style="margin-top:14px">${ps.length>1?`<button class="btn ghost" data-act="togglemv">${editMode?'Klaar met volgorde':'Volgorde aanpassen'}</button>`:''}<button class="btn ghost" data-act="editskill" data-id="${esc(k.id)}">Bewerk vaardigheid</button></div>
+   ${ps.some(p=>!p.lesson&&p.status!=='lijf')?`<button class="btn" style="margin-top:10px;width:100%" data-act="skilldone" data-id="${esc(k.id)}">Zit helemaal in mijn lijf</button>`:''}`;
+  openSheet(k.title,h,sh=>{const i=sh.querySelector('#snew');i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sh.querySelector('[data-act=addstep]').click()}})});
+}
+function skillForm(k){
+  const isNew=!k;k=k||{title:'',path:'flow'};
+  openSheet(isNew?'Nieuwe vaardigheid':'Vaardigheid bewerken',`<form id="kform">
+   <label class="f" for="kt">Naam</label><input class="t" id="kt" required value="${esc(k.title)}" placeholder="Bijv. Manual light">
+   <label class="f" for="kp">Waar in de boom</label><select class="t" id="kp">${PATHS.map(pa=>`<option value="${pa.id}"${pa.id===k.path?' selected':''}>${esc(pa.name)}</option>`).join('')}</select>
+   <div class="row" style="margin-top:18px"><button class="btn pri" style="flex:1">Bewaar</button>${!isNew&&k.id!=='eigen'?'<button type="button" class="btn warn" id="kdel">Verwijder</button>':''}</div>
+   ${!isNew?'<p class="sub">Verwijder je een vaardigheid, dan gaan de stappen naar "Eigen".</p>':''}</form>`,sh=>{
+    const f=sh.querySelector('#kform');
+    f.addEventListener('submit',e=>{e.preventDefault();const t=f.querySelector('#kt').value.trim();if(!t)return;const path=f.querySelector('#kp').value;
+      if(isNew){const n={id:'sk-'+uid(),path,title:t,steps:[],custom:true};S.skills.push(n);save();refresh();skillSheet(n.id)}
+      else{k.title=t;k.path=path;save();refresh();skillSheet(k.id)}});
+    const d=sh.querySelector('#kdel');
+    d&&d.addEventListener('click',()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Zeker weten?';return}
+      const e=sk('eigen');k.steps.forEach(id=>{const p=pr(id);if(p){p.skill='eigen';e.steps.push(id)}});S.skills=S.skills.filter(x=>x!==k);save();closeSheet();refresh();toast('Verwijderd')});
+  });
 }
 
-/* ---------- oefeningen ---------- */
+/* ---------- stappen ---------- */
 let pf='alles';
 function rPractices(){
+  const now=S.skills.filter(k=>skState(k)==='spelen').map(k=>{const c=curStep(k);return c?pItem(c,stepLabel(k,c)):''}).filter(Boolean);
+  $('#nowlist').innerHTML=now.length?`<div class="plist">${now.join('')}</div>`:'<p class="empty">Nog niets. Tik een stap aan en zet hem op "aan het spelen".</p>';
+  const cur=$('#qal').value||'eigen';$('#qal').innerHTML=skillOptions(cur);
   const F=[['alles','Alles'],['nieuw','Nieuw'],['spelen','Aan het spelen'],['lijf','In mijn lijf'],['les','Voor de les']];
   $('#pfilter').innerHTML=F.map(([v,l])=>`<button class="chip" data-pf="${v}" aria-pressed="${pf===v}">${l}</button>`).join('');
   const ok=p=>pf==='alles'||(pf==='les'?p.lesson:p.status===pf&&!(pf==='nieuw'&&p.lesson));
-  const h=LINES.map(l=>{const ps=inLine(l.id).filter(ok);if(!ps.length)return'';return `<h3 class="h" style="display:flex;gap:8px;align-items:center"><i style="width:14px;height:14px;border-radius:4px;background:${l.c}"></i>${esc(l.name)}</h3><div class="plist">${ps.map(p=>pItem(p,true)).join('')}</div>`}).join('');
+  const h=PATHS.map(pa=>{const ks=S.skills.filter(k=>k.path===pa.id).map(k=>{const all=stepsOf(k),ps=all.filter(ok);if(!ps.length)return'';
+      return `<button class="skh" data-act="skill" data-id="${esc(k.id)}"><span>${esc(k.title)}</span><span class="sub">${all.filter(p=>p.status==='lijf').length} van ${all.length}</span></button><div class="plist">${ps.map(p=>pItem(p,true)).join('')}</div>`}).join('');
+    return ks?`<h3 class="h" style="display:flex;gap:8px;align-items:center"><i style="width:14px;height:14px;border-radius:4px;background:${pa.c}"></i>${esc(pa.name)}</h3>${ks}`:''}).join('');
   $('#plist').innerHTML=h||'<p class="empty">Niets in dit filter.</p>';
 }
-function addPractice(title,line){const n={id:'eigen-'+uid(),line:line||'eigen',title,text:'',easier:'',harder:'',status:'nieuw',custom:true};S.practices.push(n);save();return n}
-$('#qal').innerHTML=LINES.map(l=>`<option value="${l.id}"${l.id==='eigen'?' selected':''}>${esc(l.name)}</option>`).join('');
+function addPractice(title,skill){const k=sk(skill)||sk('eigen');const n={id:'eigen-'+uid(),skill:k.id,title,text:'',easier:'',harder:'',status:'nieuw',custom:true};S.practices.push(n);k.steps.push(n.id);save();return n}
 $('#qadd').addEventListener('submit',e=>{e.preventDefault();const t=$('#qa').value.trim();if(!t)return toast('Typ eerst een naam');addPractice(t,$('#qal').value);$('#qa').value='';pf='alles';rPractices();toast('Toegevoegd: '+t)});
 $('#pfilter').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(b){pf=b.dataset.pf;rPractices()}});
 
 function practiceSheet(id){
-  const p=pr(id);if(!p)return;const l=lineOf(p.line);const r=stats()[id];
+  const p=pr(id);if(!p)return;const l=colOf(p);const k=skOf(p);const r=stats()[id];
   const clips=S.videos.filter(v=>(v.practices||[]).includes(id));
   const links=(p.links||[]).map(pr).filter(Boolean);
-  const sameLine=inLine(p.line);const i=sameLine.indexOf(p);const nx=sameLine[i+1];
+  const ps=stepsOf(k);const i=ps.indexOf(p);const nx=ps[i+1];
   const h=pCard(p)+
-   `<div class="seg" style="--c:${l.c}">${Object.entries(ST).map(([k,v])=>`<button data-act="setst" data-id="${esc(p.id)}" data-st="${k}" aria-pressed="${p.status===k}">${v}</button>`).join('')}</div>
-    <p class="sub" style="margin:10px 0 0">${r?`${r.n}× gespeeld · laatst ${esc(fdate(r.last))} · eerste keer ${esc(fdate(r.first))}`:'Nog niet gespeeld in een sessie.'}${p.boards?` · past bij ${esc(p.boards.map(bname).join(', '))}`:''}</p>
+   `<div class="seg" style="--c:${l.c}">${Object.entries(ST).map(([k2,v])=>`<button data-act="setst" data-id="${esc(p.id)}" data-st="${k2}" aria-pressed="${p.status===k2}">${v}</button>`).join('')}</div>
+    <p class="sub" style="margin:10px 0 0">${k?`Stap ${i+1} van ${ps.length} bij ${esc(k.title)} · `:''}${r?`${r.n}× gespeeld · laatst ${esc(fdate(r.last))}`:'nog niet gespeeld'}${p.boards?` · past bij ${esc(p.boards.map(bname).join(', '))}`:''}</p>
     ${id==='tocht'?distBlock():''}
-    <h3 class="h">Clips</h3>${clips.length?`<div class="vlist">${clips.map(vItem).join('')}</div>`:'<p class="empty">Nog geen clip bij deze oefening.</p>'}
+    <h3 class="h">Clips</h3>${clips.length?`<div class="vlist">${clips.map(vItem).join('')}</div>`:'<p class="empty">Nog geen clip bij deze stap.</p>'}
     <button class="btn" style="margin-top:10px" data-act="addvideo" data-pid="${esc(p.id)}">+ Clip of video koppelen</button>
-    ${nx||links.length?`<h3 class="h">Verder op de kaart</h3><div class="plist">${[nx,...links].filter(Boolean).map(p=>pItem(p)).join('')}</div>`:''}
+    ${nx||links.length?`<h3 class="h">Daarna</h3><div class="plist">${[nx,...links].filter(Boolean).map(x=>pItem(x)).join('')}</div>`:''}
     <label class="f" for="pn">Mijn aantekeningen</label><textarea class="t" id="pn" placeholder="Wat werkt voor mij">${esc(p.note||'')}</textarea>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" data-act="editpractice" data-id="${esc(p.id)}">Bewerk oefening</button></div>`;
-  openSheet(l.name,h,sh=>{const n=sh.querySelector('#pn');n.addEventListener('change',()=>{p.note=n.value.trim();save();toast('Bewaard')})},
+    <div class="row" style="margin-top:16px">${k?`<button class="btn ghost" data-act="skill" data-id="${esc(k.id)}">Alle stappen van ${esc(k.title)}</button>`:''}<button class="btn ghost" data-act="editpractice" data-id="${esc(p.id)}">Bewerk stap</button></div>`;
+  openSheet(k?k.title:'Stap',h,sh=>{const n=sh.querySelector('#pn');n.addEventListener('change',()=>{p.note=n.value.trim();save();toast('Bewaard')})},
     ()=>{const n=$('#sheet #pn');if(n&&n.value.trim()!==(p.note||'')){p.note=n.value.trim();save()}});
 }
 function distBlock(){const d=distStats();if(!d.n)return'<p class="sub">Log een sessie met Afstand skaten, dan zie je hier je routes.</p>';
   return `<h3 class="h">Onderweg</h3><div class="figs"><div class="fig"><b>${d.n}</b><span>keer onderweg</span></div><div class="fig"><b>${esc(fhours(d.min))}</b><span>gerold</span></div><div class="fig"><b>${d.km?esc(fkm(d.km)):'–'}</b><span>km</span></div></div>${routeBars(d)}`}
 function routeBars(d){const rs=Object.entries(d.by).sort((a,b)=>b[1].n-a[1].n).slice(0,6);if(!rs.length)return'';const mx=Math.max(...rs.map(r=>r[1].n));
-  return `<div class="card bars" style="margin-top:10px">${rs.map(([r,o])=>`<div class="bar"><span>${esc(r)}</span><div><i style="width:${o.n/mx*100}%;background:#5b7f1f"></i></div><span>${o.n}×</span></div>`).join('')}</div>`}
+  return `<div class="card bars" style="margin-top:10px">${rs.map(([r,o])=>`<div class="bar"><span>${esc(r)}</span><div><i style="width:${o.n/mx*100}%;background:#2f62f0"></i></div><span>${o.n}×</span></div>`).join('')}</div>`}
 function practiceForm(p){
-  const isNew=!p;p=p||{line:'laag',title:'',text:'',easier:'',harder:''};
-  openSheet(isNew?'Eigen oefening':'Oefening bewerken',`<form id="pform">
-   <label class="f" for="fl">Lijn op de kaart</label><select class="t" id="fl">${LINES.map(l=>`<option value="${l.id}"${l.id===p.line?' selected':''}>${esc(l.name)}</option>`).join('')}</select>
+  const isNew=!p;p=p||{skill:'eigen',title:'',text:'',easier:'',harder:''};
+  openSheet(isNew?'Eigen stap':'Stap bewerken',`<form id="pform">
+   <label class="f" for="fl">Bij welke vaardigheid</label><select class="t" id="fl">${skillOptions(p.skill)}</select>
    <label class="f" for="ft">Naam</label><input class="t" id="ft" required value="${esc(p.title)}">
    <label class="f" for="fx">Hoe gaat het</label><textarea class="t" id="fx">${esc(p.text)}</textarea>
    <label class="f" for="fe">Makkelijker</label><input class="t" id="fe" value="${esc(p.easier)}">
@@ -504,13 +623,13 @@ function practiceForm(p){
    <div class="row" style="margin-top:18px"><button class="btn pri" style="flex:1">Bewaar</button>${isNew?'':'<button type="button" class="btn warn" id="pdel">Verwijder</button>'}</div></form>`,sh=>{
     const f=sh.querySelector('#pform');
     f.addEventListener('submit',e=>{e.preventDefault();
-      const v={line:f.querySelector('#fl').value,title:f.querySelector('#ft').value.trim(),text:f.querySelector('#fx').value.trim(),easier:f.querySelector('#fe').value.trim(),harder:f.querySelector('#fh').value.trim(),lesson:f.querySelector('#fles').checked};
+      const v={skill:f.querySelector('#fl').value,title:f.querySelector('#ft').value.trim(),text:f.querySelector('#fx').value.trim(),easier:f.querySelector('#fe').value.trim(),harder:f.querySelector('#fh').value.trim(),lesson:f.querySelector('#fles').checked};
       if(!v.title)return;
-      if(isNew){const n={id:'eigen-'+uid(),status:'nieuw',custom:true,...v};S.practices.push(n);save();refresh();practiceSheet(n.id)}
-      else{Object.assign(p,v);save();refresh();practiceSheet(p.id)}
-    });
+      if(isNew){const n=addPractice(v.title,v.skill);Object.assign(n,v);save();refresh();practiceSheet(n.id);return}
+      if(v.skill!==p.skill){const o=sk(p.skill);if(o)o.steps=o.steps.filter(x=>x!==p.id);const nk=sk(v.skill);if(nk&&!nk.steps.includes(p.id))nk.steps.push(p.id)}
+      Object.assign(p,v);save();refresh();practiceSheet(p.id)});
     const d=sh.querySelector('#pdel');
-    d&&d.addEventListener('click',()=>{if(d.dataset.sure){S.practices=S.practices.filter(x=>x.id!==p.id);save();closeSheet();refresh();toast('Verwijderd')}else{d.dataset.sure=1;d.textContent='Zeker weten?'}});
+    d&&d.addEventListener('click',()=>{if(d.dataset.sure){const o=sk(p.skill);if(o)o.steps=o.steps.filter(x=>x!==p.id);S.practices=S.practices.filter(x=>x.id!==p.id);save();closeSheet();refresh();toast('Verwijderd')}else{d.dataset.sure=1;d.textContent='Zeker weten?'}});
   });
 }
 
@@ -634,8 +753,8 @@ function summary(){
   });
   const ch=S.statusLog.filter(x=>x.date>=from).map(x=>{const p=pr(x.pid);return p&&'- '+fdate(x.date)+': '+p.title+' → '+ST[x.status].toLowerCase()}).filter(Boolean);
   if(ch.length)L.push('','STATUSWIJZIGINGEN',...ch);
-  const by=k=>S.practices.filter(p=>p.status===k&&!p.lesson).map(p=>p.title);
-  L.push('','STAND VAN ZAKEN','Aan het spelen: '+(by('spelen').join(', ')||'niets'),'Zit in mijn lijf: '+(by('lijf').join(', ')||'niets'),'Voor de les: '+S.practices.filter(p=>p.lesson).map(p=>p.title).join(', '));
+  const sp=S.skills.filter(k=>skState(k)==='spelen').map(k=>{const ps=stepsOf(k),c=curStep(k);return '- '+k.title+' ('+pathOf(k).name+'): '+ps.filter(p=>p.status==='lijf').length+' van '+ps.length+' stappen in mijn lijf'+(c?', nu bij stap '+(ps.indexOf(c)+1)+': '+c.title:'')});
+  L.push('','STAND VAN ZAKEN IN MIJN BOOM','Hier speel ik nu mee:',...(sp.length?sp:['- nog niets']),'Zit helemaal in mijn lijf: '+(S.skills.filter(k=>skState(k)==='done').map(k=>k.title).join(', ')||'nog niets helemaal'),'Voor de les: '+S.skills.filter(k=>skState(k)==='les').map(k=>k.title).join(', '));
   const played=new Set(ss.flatMap(s=>s.practices||[]));
   const notes=S.practices.filter(p=>p.note&&(played.has(p.id)||p.status==='spelen')).map(p=>'- '+p.title+': '+p.note);
   if(notes.length)L.push('','MIJN AANTEKENINGEN',...notes);
@@ -741,6 +860,13 @@ document.addEventListener('click',e=>{
    case'setst':setStatus(id,b.dataset.st,b);break;
    case'draw':draw();break;
    case'newpractice':practiceForm();break;
+   case'skill':killClip();skillSheet(id);break;
+   case'skilldone':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Alle stappen op "zit in mijn lijf"? Tik nog een keer';break}const k=sk(id);stepsOf(k).filter(p=>!p.lesson&&p.status!=='lijf').forEach(p=>{p.status='lijf';S.statusLog.push({pid:p.id,status:'lijf',date:today()})});save();refresh();skillSheet(id);toast(k.title+' zit in je lijf');break}
+   case'newskill':skillForm();break;
+   case'editskill':skillForm(sk(id));break;
+   case'togglemv':{const l=$('#sheet .steps');l&&l.classList.toggle('edit');b.textContent=l&&l.classList.contains('edit')?'Klaar met volgorde':'Volgorde aanpassen';break}
+   case'mvup':case'mvdn':{const p=pr(id),k=skOf(p);if(!k)break;const i=k.steps.indexOf(id),j=i+(a==='mvup'?-1:1);if(j<0||j>=k.steps.length)break;[k.steps[i],k.steps[j]]=[k.steps[j],k.steps[i]];save();refresh();skillSheet(k.id,true);break}
+   case'addstep':{const i=$('#snew'),t=i&&i.value.trim();if(!t)return toast('Typ eerst een stap');addPractice(t,id);refresh();skillSheet(id);toast('Stap toegevoegd');break}
    case'editpractice':practiceForm(pr(id));break;
    case'addvideo':killClip();videoForm({pid:b.dataset.pid});break;
    case'play':{const v=S.videos.find(x=>x.id===id);v&&player({yt:v.yt,start:v.start,end:v.end,title:v.title,rec:v});break}
